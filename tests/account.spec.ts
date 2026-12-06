@@ -60,6 +60,17 @@ test.describe('Account features', () => {
     await expect(page.locator('#acmsg')).toContainText('already an account with that email');
   });
 
+  test('"Forgot password?" sits on the password line, only on the sign-in screen', async () => {
+    await page.locator('#acct').click();
+    const link = page.locator('.lblrow #acforgot'), label = page.locator('label[for="ac-pass"]');
+    await expect(link).toBeVisible();
+    const [a, b] = [await label.boundingBox(), await link.boundingBox()];
+    expect(Math.abs(a!.y + a!.height / 2 - (b!.y + b!.height / 2))).toBeLessThan(8);
+    expect(b!.x).toBeGreaterThan(a!.x + a!.width);
+    await page.locator('#tomode').click();
+    await expect(page.locator('#acforgot')).toHaveCount(0);
+  });
+
   test('show / hide password', async () => {
     await page.locator('#acct').click();
     const pw = page.locator('#ac-pass'), eye = page.locator('.eye[data-for="ac-pass"]');

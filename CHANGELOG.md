@@ -1,6 +1,9 @@
 # Changelog
 
-## 1.2.0 — unreleased (in review)
+## 1.2.1 — 2026-12-06
+- "Forgot password?" moved onto the Password line, on the right, as in most apps.
+
+## 1.2.0 — 2026-12-06
 - Full-page sign-in screens (sign in, create account, reset password, your account) instead of a panel over the app.
 - Forgot password: email reset link, then a "Choose a new password" screen when the link is opened.
 - Change password and delete account (two taps) while signed in; delete needs the new `delete_my_account` function in `supabase/schema.sql`.
