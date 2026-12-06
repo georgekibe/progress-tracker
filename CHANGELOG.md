@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 — 2026-12-06
+- Accounts and sync switched on for the hosted build (Supabase project connected through config.json).
+- Tests now build their own sync-off copy in dist-test/, so `dist/` stays ready to deploy.
+
 ## 1.0.0 — 2026-12-06
 First release on GitHub. Everything below, in one version:
 - Weekly planning: a lifetime task list, a count per week, and specific days; scored as done ÷ planned.

@@ -43,7 +43,7 @@ tests/                Playwright regression suite (96 tests × 2 devices).
 ```bash
 npm install            # once
 npm run build          # src/app.html → dist/index.html
-npm test               # build, then run every regression test on iPhone 13 and desktop
+npm test               # build a sync-off copy in dist-test/, then run every regression test on iPhone 13 and desktop
 npm run test:headed    # same, with a visible browser
 npm run report         # open the last HTML test report
 npm run serve          # preview dist/ at http://localhost:4173
