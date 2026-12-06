@@ -828,6 +828,8 @@ function nice(m){m=String(m||'');
   if(/invalid login credentials/i.test(m))return 'Wrong email or password.';
   if(/email not confirmed/i.test(m))return 'Please confirm your email first. Check your inbox for the link.';
   if(/already registered|already exists/i.test(m))return 'There is already an account with that email. Sign in instead, or reset your password.';
+  if(/not authori[sz]ed/i.test(m))return 'The app could not send an email to this address yet. Its email service still needs setting up.';
+  if(/email rate limit/i.test(m))return 'The app has sent too many emails this hour. Please try again later.';
   if(/rate limit|too many|security purposes/i.test(m))return 'Too many tries. Please wait a minute and try again.';
   if(/weak|at least|should be/i.test(m)&&/password/i.test(m))return 'Choose a stronger password: at least 6 characters.';
   if(/fetch|network|offline/i.test(m))return 'No connection. Check your internet and try again.';

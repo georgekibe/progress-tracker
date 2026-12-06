@@ -125,6 +125,16 @@ test.describe('Account features', () => {
     expect(cloud.resends).toEqual(['george@example.com']);
   });
 
+  test('email service problems are explained in plain words', async () => {
+    await page.locator('#acct').click(); await page.locator('#acforgot').click();
+    await page.evaluate(() => { (window as any).PT_BACKEND.resetPassword = async () => { throw new Error('Email address not authorized'); }; });
+    await page.locator('#ac-email').fill('friend@example.com'); await page.locator('#acsend').click();
+    await expect(page.locator('#acmsg')).toHaveText('The app could not send an email to this address yet. Its email service still needs setting up.');
+    await page.evaluate(() => { (window as any).PT_BACKEND.resetPassword = async () => { throw new Error('email rate limit exceeded'); }; });
+    await page.locator('#acsend').click();
+    await expect(page.locator('#acmsg')).toHaveText('The app has sent too many emails this hour. Please try again later.');
+  });
+
   test('opening the confirmation link signs you in', async () => {
     await page.evaluate(() => { history.replaceState(null, '', '/#access_token=x&type=signup'); (window as any).__fireAuth('SIGNED_IN', { id: 'u9', email: 'new@example.com' }); });
     await expect(page.locator('#toast')).toHaveText('Email confirmed. You are signed in.');

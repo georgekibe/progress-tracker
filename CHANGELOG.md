@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.2 — 2026-12-06
+- Clear messages when the email service can't send (address not authorised, hourly email limit).
+
 ## 1.2.1 — 2026-12-06
 - "Forgot password?" moved onto the Password line, on the right, as in most apps.
 
