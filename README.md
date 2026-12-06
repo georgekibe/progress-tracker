@@ -1,5 +1,7 @@
 # Progress Tracker
 
+Live app: https://george-progress-tracker.netlify.app (auto-deploys from `main` via Netlify)
+
 A phone-first web app for planning tasks across the days of a week, ticking them off, and seeing progress as percentages for the day, week, month and year.
 
 It's one HTML page with no build framework. Data is always saved on the device first, and after one visit the app opens and works with no internet. With a free Supabase project, people can sign in and their data syncs across phone and laptop; each account is kept separate.
