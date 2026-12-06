@@ -92,6 +92,10 @@ h2 span{font:500 14px Inter,sans-serif;color:var(--mute)}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:5;border:0;border-radius:99px;padding:15px 22px;background:var(--hot);color:#fff;font:600 17px Inter,sans-serif;box-shadow:0 6px 18px rgba(255,90,54,.35)}
 .foot{padding-bottom:96px!important}
 .fld{display:grid;gap:6px}
+.brow{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.brow.futr{opacity:.6}
+.brow.curr{border-color:var(--ink)}
+.brk{margin-top:4px}
 .data{display:grid;gap:8px}.data b{color:var(--ink)}
 .exp button.danger{color:var(--hot)!important;border-color:color-mix(in srgb,var(--hot) 50%,var(--line))!important}
 .sheet textarea{font:13px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);width:100%;resize:vertical}
@@ -306,6 +310,11 @@ function recur(it,y,mo){const c={};it.dates.forEach(d=>c[wd(d)]=(c[wd(d)]||0)+1)
   const ks=Object.keys(c).map(Number).sort();if(!ks.length)return 'no days';
   const every=ks.filter(w=>c[w]===inMonth(w)),some=ks.filter(w=>c[w]!==inMonth(w));
   return [every.length?'Every '+every.map(w=>DN[w]).join(' & '):'',...some.map(w=>`${DN[w]} ×${c[w]}`)].filter(Boolean).join(', ')}
+/* a list of periods (days, weeks, months) with their score; tap one to open it */
+let BRK=[];
+function breakdown(title,hint,rows){const t0=BRK.length;BRK.push(...rows.map(x=>x.go));
+  return `<h2>${title} <span>${hint}</span></h2><div class="list brk">${rows.map((x,i)=>`<button class="row brow${x.fut?' futr':''}${x.cur?' curr':''}" data-i="${t0+i}" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${esc(x.label)}</div><div class="sub">${esc(x.sub)}</div>${x.total?`<div class="prog"><u style="width:${P(x.got,x.total)}%"></u></div>`:''}</div><div class="pct">${x.total?P(x.got,x.total)+'%':'–'}</div></button>`).join('')}</div>`}
+function bindBrk(){document.querySelectorAll('.brow').forEach(b=>b.onclick=()=>{const f=BRK[+b.dataset.i];if(f){f();render();window.scrollTo(0,0)}})}
 function weekLabel(m){const e=add(m,6);return `${m.getDate()} ${MN[m.getMonth()]} – ${e.getDate()} ${MN[e.getMonth()]}`}
 function hl(name,q){const n=q.trim();if(!n)return esc(name);const i=name.toLowerCase().indexOf(n.toLowerCase());return i<0?esc(name):esc(name.slice(0,i))+'<mark>'+esc(name.slice(i,i+n.length))+'</mark>'+esc(name.slice(i+n.length))}
 const each=g=>g.target?Math.round(100/g.target*10)/10:0;
@@ -340,7 +349,7 @@ function render(){
   if(view==='tasks'&&!state.tasks.some(x=>x.id===taskId))taskId=null;
   document.getElementById('subt').textContent={day:'Daily Wins',week:'Weekly Wins',month:'Monthly Wins',year:'Yearly Wins',tasks:taskId?'Task Details':'All Tasks'}[view];
   const t=today(),main=document.getElementById('main'),title=document.getElementById('ptitle');
-  let isNow=true;
+  let isNow=true;BRK=[];
   if(view==='day'){
     const m=mon(cur),ds=dayStats(cur);isNow=key(cur)===key(t);
     title.textContent=(isNow?'Today, ':'')+`${DN[wd(cur)]} ${cur.getDate()} ${MN[cur.getMonth()]}`;
@@ -375,7 +384,9 @@ function render(){
     <div class="lib" id="lib"></div>
     <h2>This week <span>or use + Add task</span></h2>
     <div class="legend"><span><i style="background:var(--ink)"></i>Planned day</span><span><i style="background:var(--lime)"></i>Done</span></div>
-    <div class="list">${s.per.map(card).join('')||`<div class="empty">Nothing planned this week. Search or tap a task above, set how many times, then pick the days.${lastPlan(m)?`<button class="copyb" id="copyw">Start from last week's plan</button>`:''}</div>`}</div><div id="wmsg" class="need" role="status"></div>`;
+    <div class="list">${s.per.map(card).join('')||`<div class="empty">Nothing planned this week. Search or tap a task above, set how many times, then pick the days.${lastPlan(m)?`<button class="copyb" id="copyw">Start from last week's plan</button>`:''}</div>`}</div><div id="wmsg" class="need" role="status"></div>`+
+      breakdown('Day by day','tap a day to open it',[...Array(7)].map((_,i)=>{const d=add(m,i),ds=dayStats(d),fut=d>t;
+        return {label:`${DN[i]} ${d.getDate()} ${MN[d.getMonth()]}`,sub:fut?(ds.total?`${ds.total} planned, upcoming`:'Nothing planned'):ds.total?`${ds.got} of ${ds.total} done`:'Rest day',got:fut?0:ds.got,total:fut?0:ds.total,fut,cur:key(d)===key(t),go:()=>{cur=d;view='day'}}}));
     const upd=fn=>{const a=own(m);fn(a);save();render()};
     const cw=document.getElementById('copyw');if(cw)cw.onclick=()=>{state.weeks[key(m)]=JSON.parse(JSON.stringify(lastPlan(m)));save();render()};
     const qn=document.getElementById('qa-name');
@@ -422,6 +433,10 @@ function render(){
       <div class="sub">${it.past?`${it.done} of ${it.past} done so far`:'starts later this month'}${it.extra?` · ${it.extra} extra`:''}</div>
       <div class="mdots">${it.dates.map(d=>`<i class="${isDone(d,it.id)?'on':d<=t?'miss':''}" title="${d.getDate()} ${MN[mo]}">${d.getDate()}</i>`).join('')}</div></div>
       <div class="pct">${it.past?P(it.done,it.past)+'%':'–'}</div></button>`}).join('')||'<div class="empty">Nothing planned this month yet. Use the button above, or plan weeks in the Week tab.</div>'}</div>`;
+    main.insertAdjacentHTML('beforeend',breakdown('Week by week',`days in ${MFULL[mo]} only`,wks.map(m=>{let got=0,tot=0,pl=0;
+      for(let i=0;i<7;i++){const d=add(m,i);if(d.getMonth()!==mo)continue;const ds=dayStats(d);pl+=ds.total;if(d<=t){got+=ds.got;tot+=ds.total}}
+      const days=[...Array(7)].map((_,i)=>add(m,i)).filter(d=>d.getMonth()===mo),lo=days[0],hi=days[days.length-1];
+      return {label:`${lo.getDate()}${hi>lo?'–'+hi.getDate():''} ${MN[mo]}`,sub:tot?`${got} of ${tot} done${pl>tot?` · ${pl-tot} still to come`:''}`:pl?`${pl} planned, upcoming`:'Nothing planned',got,total:tot,fut:lo>t,cur:key(m)===key(mon(t)),go:()=>{cur=m;view='week'}}})));
     document.getElementById('mplan').onclick=()=>monthSheet(y,mo);
     main.querySelectorAll('.trow').forEach(b2=>b2.onclick=()=>{view='tasks';taskId=b2.dataset.t;render();window.scrollTo(0,0)});
   }
@@ -457,6 +472,8 @@ function render(){
       <div class="hint">Tap Plan to allocate days. Tap Done to tick or untick a day. A done day that wasn't planned still counts, up to the weekly count.</div>
       ${g?`<div class="top"><span></span><button class="rm" id="rmw">Remove from this week</button></div>`:''}</div>
     <button class="add" id="tmonth" style="margin:-8px 0 22px">+ Plan across a month (e.g. every Thursday)</button>
+    ${breakdown(`Month by month, ${m.getFullYear()}`,'this task only',MN.map((n,i)=>{const it=monthAgg(m.getFullYear(),i).tasks[tk.id];const fut=new Date(m.getFullYear(),i,1,12)>t;
+      return {label:MFULL[i],sub:it?(it.past?`${it.done} of ${it.past} done${it.dates.length>it.past?` · ${it.dates.length-it.past} still to come`:''}`:`${it.dates.length} planned, upcoming`)+(it.extra?` · ${it.extra} extra`:''):'Not planned',got:it?it.done:0,total:it?it.past:0,fut,go:()=>{cur=new Date(m.getFullYear(),i,1,12);view='month';taskId=null}}}))}
     <h2>All weeks <span>planned and past · tap to open</span></h2>
     <div class="list">${hist.map(mm=>{const w=taskWeek(tk.id,mm);return `<button class="row hrow" data-w="${key(mm)}" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${weekLabel(mm)}</div><div class="sub">${w.g?`${w.g.days.length?w.g.days.map(i=>DN[i]).join(', '):'no days set'} · ${w.c} done`:`not planned · ${w.ex} extra`}</div>${w.g?`<div class="prog"><u style="width:${P(Math.min(w.c,w.g.target),w.g.target)}%"></u></div>`:''}</div><div class="pct">${w.g?P(Math.min(w.c,w.g.target),w.g.target)+'%':'+'+w.ex}</div></button>`}).join('')||'<div class="empty">No history yet.</div>'}</div>`;
     const $=id=>document.getElementById(id),wkArr=()=>own(m),goal=()=>wkArr().find(x=>x.id===tk.id);
@@ -480,8 +497,11 @@ function render(){
     ring(P(got,tot),tot?`${got} of ${tot} done so far`:'Nothing tracked yet');
     bars(MN.map((n,i)=>({label:n.slice(0,1),p:P(ms[i].got,ms[i].total),fut:new Date(y,i,1)>t,go:()=>{cur=new Date(y,i,1,12);view='month'}})),12);
     const by={};ms.forEach(m1=>Object.values(m1.tasks).forEach(it=>{const b1=by[it.id]||(by[it.id]={name:it.name,got:0,total:0});b1.got+=it.done;b1.total+=it.past}));
-    main.innerHTML=totals({goals:Object.values(by).filter(g=>g.total)},'Planned days so far this year');
+    main.innerHTML=breakdown('Month by month','tap a month to open it',ms.map((m1,i)=>{const fut=new Date(y,i,1,12)>t;
+      return {label:MFULL[i],sub:m1.total?`${m1.got} of ${m1.total} done${m1.planned>m1.total?` · ${m1.planned-m1.total} still to come`:''}`:m1.planned?`${m1.planned} planned, upcoming`:'Nothing planned',got:m1.got,total:m1.total,fut,cur:y===t.getFullYear()&&i===t.getMonth(),go:()=>{cur=new Date(y,i,1,12);view='month'}}}))+
+      totals({goals:Object.values(by).filter(g=>g.total)},'Planned days so far this year');
   }
+  bindBrk();
   document.getElementById('today').hidden=isNow;
   const a=document.getElementById('addg');if(a)a.onclick=()=>addSheet(mon(cur));
   document.getElementById('foot').innerHTML=(state.sample?`<div>You're looking at example data so you can see how it works. <button id="clr">Remove examples and start fresh</button></div>`:'')+

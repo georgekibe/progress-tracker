@@ -111,7 +111,7 @@ test.describe('Year view', () => {
     await tab(page, 'Year');
     await expect(page.locator('#bars .bar')).toHaveCount(12);
     await expect(page.locator('h2', { hasText: 'How each task went' })).toBeVisible();
-    await expect(page.locator('#main .row').first()).toContainText('times');
+    await expect(page.locator('h2', { hasText: 'How each task went' }).locator('xpath=following-sibling::div[1]').locator('.row').first()).toContainText('times');
     await page.locator('#bars .bar').nth(10).click();
     await expect(page.locator('#ptitle')).toHaveText('November 2026');
   });

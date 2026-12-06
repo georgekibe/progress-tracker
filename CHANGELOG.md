@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 — 2026-12-05
+- Progress by period on every view: Year shows month by month, Month shows week by week (only days inside the month), Week shows day by day, and each task's page shows month by month for that task. Every row opens its period.
+- New `breakdowns.spec.ts` regression tests.
+
 ## 1.0.0 — 2026-12-05
 First tracked release, with a full regression suite.
 

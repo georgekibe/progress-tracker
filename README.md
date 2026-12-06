@@ -14,7 +14,8 @@ It's one HTML file with no server and no build framework. Data is saved in the b
 | **Day** | Tick planned tasks. "Did something extra?" logs any task as a bonus that doesn't change the percentage. Future days can't be ticked. |
 | **Month** | Every planned day in the month is a slot. Lists each task's repeat pattern ("Every Thu"), its date chips (done, missed or upcoming) and its percentage. |
 | **Plan across months** | Pick a task, then any months across 2026–2030, then the weekdays. Every matching date is added, including past days in the chosen month. Days already planned stay. |
-| **Year** | Built from the months, with per-task totals. |
+| **Year** | Built from the months: a month-by-month list plus per-task totals. |
+| **Period lists** | Week → day by day, Month → week by week, Year → month by month, Task → month by month. Tap a row to open it. |
 | **Task details** | Stats, rename, Plan and Done rows for any week, and a list of every week the task appears in. |
 | **Data** | Copy or download a backup (JSON) and a CSV. Import or restore from pasted text or a file. Clear all data (two taps). |
 
@@ -26,7 +27,7 @@ src/shell-head.html   <head> for the phone version: home-screen name, icon, them
 scripts/build.mjs     Builds dist/index.html = shell-head + app.
 scripts/serve.mjs     Static server on http://localhost:4173 (used by the tests).
 dist/index.html       The file to upload to Netlify. Generated, don't edit by hand.
-tests/                Playwright regression suite (75 tests × 2 devices).
+tests/                Playwright regression suite (80 tests × 2 devices).
   helpers/app.ts      Shared helpers: fixed clock, openApp, addTask, state(), wipe().
 ```
 
@@ -56,6 +57,7 @@ All tests run on a fixed clock (Saturday 5 Dec 2026, 12:00 Africa/Nairobi), so e
 | `tasks.spec.ts` | List and search, details, Plan and Done rows, rename and duplicate block, plan a new week, history, plan across months |
 | `data.spec.ts` | Backup → clear → restore is identical, CSV round trip (with commas), file import, bad input, downloads, two-tap clear, persistence, task list rebuild, v1 data upgrade |
 | `sandbox.spec.ts` | Works in a sandboxed frame with no form submits and a blocked clipboard (the bug behind "Add to week does nothing") |
+| `breakdowns.spec.ts` | Month by month (year), week by week (month), day by day (week), per-task month by month; rows match the views and open them |
 | `layout.spec.ts` | No sideways scroll at 360px in light and dark, dark background, sheet buttons stay on screen |
 
 ## Making a change
