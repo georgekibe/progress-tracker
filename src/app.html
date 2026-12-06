@@ -40,6 +40,7 @@ h1{font:700 clamp(34px,8vw,46px)/1 Outfit,sans-serif;letter-spacing:-.03em;margi
 .wide{width:100%;padding:13px;border-radius:12px;border:0;font-weight:600}
 .del.wide{border:1.5px solid var(--hot)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;z-index:20;max-width:calc(100% - 32px);text-align:center}
+.ver{font-size:13px;color:var(--mute);text-align:center;padding-top:6px}
 .okline{font-size:14px;color:var(--mute)}
 .subt{display:inline-flex;align-items:center;gap:8px;font:600 18px/1.1 Outfit,sans-serif;margin:0;color:var(--ink)}
 .subt::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--hot)}
@@ -533,7 +534,7 @@ function render(){
     `<div class="data"><b>Your data</b><div class="hint">A backup keeps everything: tasks, plans, ticks and extras. Keep a copy somewhere safe, like Notes or email.</div>
     <div class="exp"><button id="bkcp">Copy backup</button><button id="bkdl">Download backup</button><button id="imp">Import / restore</button></div>
     <div class="exp"><button id="cp">Copy CSV</button><button id="dl">Download CSV</button><button id="wipe" class="danger">Clear all data</button></div>
-    <span id="expmsg" role="status"></span></div><div>On iPhone: open this page in Safari, tap Share, then Add to Home Screen.</div>`;
+    <span id="expmsg" role="status"></span></div><div>On iPhone: open this page in Safari, tap Share, then Add to Home Screen.</div>`+(window.PT_VERSION?`<div class="ver" id="appver">Progress Tracker v${esc(window.PT_VERSION)}</div>`:'');
   const msg=x=>document.getElementById('expmsg').textContent=x;
   const copy=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);msg(ok)}catch(e){showText(txt)}};
   document.getElementById('dl').onclick=()=>{fileOut(csv(),`progress-tracker-${key(today())}.csv`,'text/csv');msg('If nothing downloaded, use Copy CSV.')};

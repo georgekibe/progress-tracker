@@ -16,6 +16,8 @@ if (existsSync('config.json') && !process.env.NO_CONFIG) {
   head += `<script>window.PT_CONFIG=${JSON.stringify({ supabaseUrl: c.supabaseUrl, supabaseAnonKey: c.supabaseAnonKey })}</script>\n`;
   console.log('Accounts and sync: ON (' + c.supabaseUrl + ')');
 } else console.log('Accounts and sync: off (no config.json)');
+const pkgVersion = JSON.parse(readFileSync('package.json', 'utf8')).version;
+head += `<script>window.PT_VERSION=${JSON.stringify(pkgVersion)}</script>\n`;
 const i = app.indexOf('<div class="wrap">');
 if (i < 0) throw new Error('src/app.html is missing <div class="wrap">');
 const html = head + app.slice(0, i) + '</head><body>\n' + app.slice(i) + '\n</body></html>';

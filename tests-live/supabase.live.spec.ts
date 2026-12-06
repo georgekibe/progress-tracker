@@ -62,6 +62,8 @@ test('the hosted app is the latest build with sign-in switched on', async ({ pag
   await page.goto(SITE);
   await expect(page.locator('h1')).toHaveText('Progress Tracker');
   await expect(page.locator('#acct')).toBeVisible({ timeout: 20000 });
+  const v = JSON.parse(readFileSync('package.json', 'utf8')).version;
+  await expect(page.locator('#appver'), 'live site shows a different version').toHaveText(`Progress Tracker v${v}`);
   await page.locator('#acct').click();
   await expect(page.locator('.authpage')).toBeVisible();
   const live = await (await page.request.get(SITE)).text();

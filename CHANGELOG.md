@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.0 — 2026-12-06
+- The app version is shown at the bottom of the app (taken from package.json at build time).
+
 ## 1.2.3 — 2026-12-06
 - `npm run test:live`: live checks against the real Supabase project and the hosted site.
 

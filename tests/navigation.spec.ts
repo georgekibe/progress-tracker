@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { openApp, tab, ringPct } from './helpers/app';
+import { readFileSync } from 'node:fs';
 
 test.describe('Navigation and header', () => {
   test.beforeEach(async ({ page }) => { await openApp(page); });
@@ -53,6 +54,13 @@ test.describe('Navigation and header', () => {
     await tab(page, 'Year');
     await page.reload();
     await expect(page.locator('.tabs button[aria-pressed=true]')).toHaveText('Year');
+  });
+
+  test('the app version from package.json is shown at the bottom', async ({ page }) => {
+    const v = JSON.parse(readFileSync('package.json', 'utf8')).version;
+    await expect(page.locator('#appver')).toHaveText(`Progress Tracker v${v}`);
+    await tab(page, 'Year');
+    await expect(page.locator('#appver')).toHaveText(`Progress Tracker v${v}`);
   });
 
   test('ring shows a percentage on every tab', async ({ page }) => {
