@@ -1,6 +1,6 @@
 {
   "name": "progress-tracker",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "private": true,
   "description": "Progress Tracker: plan weekly tasks on days, tick them off and see day, week, month and year percentages.",
   "scripts": {
@@ -8,6 +8,7 @@
     "serve": "node scripts/serve.mjs",
     "test": "OUT=dist-test NO_CONFIG=1 node scripts/build.mjs && playwright test",
     "test:headed": "OUT=dist-test NO_CONFIG=1 node scripts/build.mjs && playwright test --headed",
+    "test:live": "playwright test -c playwright.live.config.ts",
     "report": "playwright show-report"
   },
   "devDependencies": {

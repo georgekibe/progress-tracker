@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.3 — 2026-12-06
+- `npm run test:live`: live checks against the real Supabase project and the hosted site.
+
 ## 1.2.2 — 2026-12-06
 - Clear messages when the email service can't send (address not authorised, hourly email limit).
 

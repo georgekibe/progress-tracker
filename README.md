@@ -47,6 +47,7 @@ npm install            # once
 npm run build          # src/app.html → dist/index.html
 npm test               # build a sync-off copy in dist-test/, then run every regression test on iPhone 13 and desktop
 npm run test:headed    # same, with a visible browser
+npm run test:live      # live checks against the real Supabase project and hosted site (needs config.json)
 npm run report         # open the last HTML test report
 npm run serve          # preview dist/ at http://localhost:4173
 ```
@@ -109,3 +110,11 @@ Days are numbered 0 = Monday to 6 = Sunday. Weeks start on Monday.
 
 Free-plan notes: a project with no activity for about a week is paused and can be restored from the dashboard. The sign-in library loads from cdn.jsdelivr.net on first use.
 The Supabase adapter (`supabaseBackend` in `src/app.html`) is thin. The tests cover the app's sync logic through the same interface using `tests/helpers/cloud.ts`.
+
+## Live checks (`npm run test:live`)
+
+`tests-live/` runs against the real Supabase project and https://george-progress-tracker.netlify.app. It catches setup problems the offline suite can't:
+- The database answers, and strangers can't read or write rows.
+- Sign-up is enabled and **Confirm email is off**. The built-in Supabase email only reaches team members. Set `ALLOW_CONFIRM=1` once custom SMTP is configured.
+- A full round trip with two throwaway accounts: sign up, save, read back, private to the other account, then both deleted with `delete_my_account`.
+- The hosted app is the same build as `dist/`, and the sign-in screen opens.
