@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-12-05
+- Accounts and sync (optional, Supabase free plan): email sign-up and sign-in, data per account on the device and online, phone and laptop in step, two people kept separate, sign out returns to the device's own data, offer to bring existing device data into a new account, offline edits synced later, status dot and Sync now.
+- Save timestamps always move forward, so the newer copy wins reliably.
+- `supabase/schema.sql`, `config.example.json`; the build switches sync on when `config.json` exists.
+- New `sync.spec.ts` with a fake sync server shared across browser contexts.
+
 ## 1.1.0 — 2026-12-05
 - Progress by period on every view: Year shows month by month, Month shows week by week (only days inside the month), Week shows day by day, and each task's page shows month by month for that task. Every row opens its period.
 - New `breakdowns.spec.ts` regression tests.

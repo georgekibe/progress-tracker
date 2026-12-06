@@ -19,6 +19,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 header{padding-block:18px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font:700 clamp(34px,8vw,46px)/1 Outfit,sans-serif;letter-spacing:-.03em;margin:0}
 .brand{display:grid;gap:6px}
+.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex:1 1 300px}
+.acct{border:1.5px solid var(--line);background:var(--soft);border-radius:99px;padding:8px 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;max-width:46vw}
+.acct .av{width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--on);display:grid;place-items:center;font:700 14px Outfit,sans-serif;flex:none}
+.acct .em{overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.dot.ok{background:#3bb54a}.dot.syncing{background:#e7b416}.dot.offline,.dot.error{background:var(--hot)}
+.sheet input[type=email],.sheet input[type=password]{font:16px Inter,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);width:100%}
+.okline{font-size:14px;color:var(--mute)}
 .subt{display:inline-flex;align-items:center;gap:8px;font:600 18px/1.1 Outfit,sans-serif;margin:0;color:var(--ink)}
 .subt::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--hot)}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--soft);border-radius:14px;padding:4px;gap:4px;width:100%;max-width:500px}
@@ -183,7 +191,7 @@ mark{background:color-mix(in srgb,var(--lime) 70%,transparent);color:inherit;bor
 
 <div class="wrap">
   <header>
-    <div class="brand"><h1>Progress Tracker</h1><p class="subt" id="subt">Daily Wins</p></div>
+    <div class="toprow"><div class="brand"><h1>Progress Tracker</h1><p class="subt" id="subt">Daily Wins</p></div><button class="acct" id="acct" hidden aria-label="Account"></button></div>
     <div class="tabs" role="group" aria-label="View">
       <button data-v="day">Day</button><button data-v="week">Week</button><button data-v="month">Month</button><button data-v="year">Year</button><button data-v="tasks">Tasks</button>
     </div>
@@ -219,10 +227,17 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate(),12)};
 const uid=()=>Math.random().toString(36).slice(2,9);
 
+/* where data is kept on this device: KEY for "not signed in", KEY:<user id> for each account */
+const HAS_BACKEND=!!(window.PT_BACKEND||(window.PT_CONFIG&&window.PT_CONFIG.supabaseUrl));
+let who=null;try{who=JSON.parse(localStorage.getItem(KEY+'.who'))}catch(e){}
+if(!HAS_BACKEND)who=null;
+let SK=who?KEY+':'+who.id:KEY;
 let state=null;
-try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!state||!state.weeks) state=seed();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));if(!state.sample)localStorage.setItem(KEY+'.tasks',JSON.stringify(state.tasks))}catch(e){}}
+const blank=()=>({weeks:{},done:{},tasks:[],sample:false,v2:1});
+function save(bump=true){if(bump)state.updatedAt=Math.max(Date.now(),(state.updatedAt||0)+1);
+  try{localStorage.setItem(SK,JSON.stringify(state));if(!state.sample)localStorage.setItem(SK+'.tasks',JSON.stringify(state.tasks))}catch(e){}
+  if(bump)schedulePush()}
+function normalize(d){const x={weeks:d.weeks||{},done:d.done||{},tasks:d.tasks||[],sample:!!d.sample,v2:d.v2||0,updatedAt:d.updatedAt||0};return x}
 
 function seed(){
   const goals=[
@@ -248,11 +263,14 @@ function fill(){
   let prev=state.weeks[ks[0]];const end=mon(today());
   for(let d=parse(ks[0]);d<=end;d=add(d,7)){const k=key(d);if(state.weeks[k])prev=state.weeks[k];else state.weeks[k]=JSON.parse(JSON.stringify(prev))}
 }
-/* the task list lives for the life of the app: merge in the backup copy and every task ever planned */
-if(!state.tasks)state.tasks=[];
-try{(JSON.parse(localStorage.getItem(KEY+'.tasks'))||[]).forEach(t=>{if(!state.tasks.some(x=>x.id===t.id))state.tasks.push(t)})}catch(e){}
-Object.values(state.weeks).forEach(a=>a.forEach(g=>{if(!state.tasks.some(x=>x.id===g.id))state.tasks.push({id:g.id,name:g.name})}));
-if(!state.v2){fill();state.v2=1}save();
+function loadState(){let s0=null;try{s0=JSON.parse(localStorage.getItem(SK))}catch(e){}
+  state=s0&&s0.weeks?s0:(SK===KEY?seed():blank());
+  /* the task list lives for the life of the app: merge in the backup copy and every task ever planned */
+  if(!state.tasks)state.tasks=[];
+  try{(JSON.parse(localStorage.getItem(SK+'.tasks'))||[]).forEach(t=>{if(!state.tasks.some(x=>x.id===t.id))state.tasks.push(t)})}catch(e){}
+  Object.values(state.weeks).forEach(a=>a.forEach(g=>{if(!state.tasks.some(x=>x.id===g.id))state.tasks.push({id:g.id,name:g.name})}));
+  if(!state.v2){fill();state.v2=1}save(false)}
+loadState();
 
 function goalsFor(m){return state.weeks[key(m)]||[]}
 function own(m){const k=key(m);return state.weeks[k]||(state.weeks[k]=[])}
@@ -521,7 +539,7 @@ function csv(){
 }
 function backup(){return JSON.stringify({app:'progress-tracker',version:1,exported:new Date().toISOString(),data:{weeks:state.weeks,done:state.done,tasks:state.tasks}})}
 function fileOut(txt,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
-function wipe(){state={weeks:{},done:{},tasks:[],sample:false,v2:1};try{localStorage.removeItem(KEY+'.tasks')}catch(e){}save();cur=today();render()}
+function wipe(){state=blank();try{localStorage.removeItem(SK+'.tasks')}catch(e){}save();cur=today();render()}
 function showText(txt){const box=document.getElementById('sheet');
   box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet"><h3>Copy this</h3><div class="hint">Copying is blocked here. Select all of the text below and copy it yourself.</div><textarea id="tout" readonly rows="8">${esc(txt)}</textarea><div class="acts"><button type="button" class="save" id="tok">Done</button></div></div></div>`;
   const ta=document.getElementById('tout');ta.focus();ta.select();document.getElementById('tok').onclick=()=>box.innerHTML='';}
@@ -702,6 +720,86 @@ function editor(m,id){
   const close=()=>box.innerHTML='';
   draw();
 }
+/* ---------- accounts and sync ----------
+   A backend is anything with: session, signUp, signIn, signOut, pull, push.
+   Hosted builds get a Supabase one from window.PT_CONFIG; tests inject window.PT_BACKEND. */
+let BE=null,sync={st:'off',at:0,msg:''},pushT=null;
+function schedulePush(){if(!who||!BE)return;clearTimeout(pushT);pushT=setTimeout(syncNow,1200)}
+function loadScript(src){return new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>no(new Error('Could not load the sign-in library. Check your connection.'));document.head.appendChild(sc)})}
+async function supabaseBackend(c){
+  if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js');
+  const sb=window.supabase.createClient(c.supabaseUrl,c.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true}});
+  const me=async()=>{const {data}=await sb.auth.getSession();const u=data.session&&data.session.user;return u?{id:u.id,email:u.email}:null};
+  const fail=e=>{throw new Error(e.message||String(e))};
+  return {
+    session:me,
+    async signUp(email,password){const {data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(error)fail(error);
+      return {user:data.session?{id:data.user.id,email:data.user.email}:null,needsConfirm:!data.session}},
+    async signIn(email,password){const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)fail(error);return {id:data.user.id,email:data.user.email}},
+    async signOut(){await sb.auth.signOut()},
+    async pull(){const u=await me();if(!u)throw new Error('Signed out');const {data,error}=await sb.from('trackers').select('data').eq('user_id',u.id).maybeSingle();if(error)fail(error);return data?{data:data.data}:null},
+    async push(d){const u=await me();if(!u)throw new Error('Signed out');const {error}=await sb.from('trackers').upsert({user_id:u.id,data:d,updated_at:new Date().toISOString()});if(error)fail(error)}
+  }}
+const hasData=x=>!!x&&!x.sample&&(x.tasks.length||Object.keys(x.done).length);
+async function syncNow(){if(!BE||!who)return;sync.st='syncing';drawAcct();
+  try{const r0=await BE.pull(),local=state.updatedAt||0;
+    if(!r0){if(hasData(state))await BE.push(state)}
+    else{const remote=r0.data.updatedAt||0;
+      if(remote>local){state=normalize(r0.data);state.v2=1;save(false);render()}
+      else if(local>remote)await BE.push(state)}
+    sync={st:'ok',at:Date.now(),msg:''}}
+  catch(e){sync={st:navigator.onLine===false?'offline':'error',at:sync.at,msg:e.message}}
+  drawAcct()}
+function ago(t){if(!t)return 'not yet';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?`${m} min ago`:`${Math.round(m/60)} h ago`}
+function drawAcct(){const b=document.getElementById('acct');if(!BE){b.hidden=true;return}b.hidden=false;
+  b.innerHTML=who?`<span class="av">${esc((who.email||'?')[0].toUpperCase())}</span><span class="em">${esc(who.email)}</span><span class="dot ${sync.st}"></span>`:'Sign in to sync';
+  const st=document.getElementById('acst');if(st)st.innerHTML=syncLine()}
+function syncLine(){return {ok:`Synced ${ago(sync.at)}.`,syncing:'Syncing…',offline:'Offline. Changes are saved on this device and will sync when you are back online.',error:`Could not sync: ${esc(sync.msg)}`,off:'Not synced yet.'}[sync.st]}
+async function useAccount(u){who={id:u.id,email:u.email};try{localStorage.setItem(KEY+'.who',JSON.stringify(who))}catch(e){}
+  SK=KEY+':'+u.id;loadState();cur=today();render();drawAcct();
+  let r0=null;try{r0=await BE.pull()}catch(e){}
+  let guest=null;try{guest=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!r0&&!hasData(state)&&guest&&hasData(guest))return bringSheet(guest);
+  syncNow()}
+function leaveAccount(){who=null;try{localStorage.removeItem(KEY+'.who')}catch(e){}SK=KEY;loadState();sync={st:'off',at:0,msg:''};cur=today();render();drawAcct()}
+function bringSheet(guest){const box=document.getElementById('sheet');
+  box.innerHTML=`<div class="sheetbg"><div class="sheet" role="dialog" aria-label="Bring your data"><h3>Bring this device's data?</h3>
+    <div class="hint">Your account is empty. This device has ${guest.tasks.length} task${guest.tasks.length===1?'':'s'} saved from before you signed in. Move them into your account so they sync?</div>
+    <div class="acts"><button type="button" class="cancel" id="bno">No, start empty</button><button type="button" class="save" id="byes">Yes, bring them</button></div></div></div>`;
+  document.getElementById('byes').onclick=()=>{state=normalize(guest);state.v2=1;box.innerHTML='';save();render()};
+  document.getElementById('bno').onclick=()=>{box.innerHTML='';save();render()}}
+function acctSheet(){const box=document.getElementById('sheet'),close=()=>box.innerHTML='';
+  if(who){box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet" role="dialog" aria-label="Account"><h3>Your account</h3><div class="fld"><b id="acem">${esc(who.email)}</b><div class="okline" id="acst">${syncLine()}</div></div>
+      <div class="hint">Everything you do is saved online and shows the same on every phone or laptop where you sign in. Other people's accounts are kept completely separate.</div>
+      <div class="acts"><button type="button" class="cancel" id="acout">Sign out</button><button type="button" class="save" id="acsync">Sync now</button></div>
+      <button type="button" class="linkb" id="acx">Close</button></div></div>`;
+    document.getElementById('acsync').onclick=syncNow;
+    document.getElementById('acout').onclick=async()=>{try{await BE.signOut()}catch(e){}close();leaveAccount()};
+  }else{box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet" role="dialog" aria-label="Sign in"><h3>Sign in to sync</h3>
+      <div class="hint">Keep the same tasks on your phone and laptop. Each person uses their own email and only sees their own data.</div>
+      <div class="fld"><label for="ac-email">Email</label><input type="email" id="ac-email" autocomplete="username" inputmode="email"></div>
+      <div class="fld"><label for="ac-pass">Password</label><input type="password" id="ac-pass" autocomplete="current-password" placeholder="At least 6 characters"></div>
+      <div class="need" id="acmsg" role="status"></div>
+      <div class="acts"><button type="button" class="cancel" id="acup">Create account</button><button type="button" class="save" id="acin">Sign in</button></div>
+      <button type="button" class="linkb" id="acx">Not now</button></div></div>`;
+    const $=id=>document.getElementById(id),m=t=>$('acmsg').textContent=t;
+    const read=()=>{const e=$('ac-email').value.trim(),pw=$('ac-pass').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){m('Enter a valid email address.');return null}if(pw.length<6){m('Password must be at least 6 characters.');return null}return [e,pw]};
+    const busy=on=>{$('acin').disabled=$('acup').disabled=on};
+    $('acin').onclick=async()=>{const v=read();if(!v)return;busy(true);m('Signing in…');try{const u=await BE.signIn(...v);close();await useAccount(u)}catch(e){busy(false);m(e.message)}};
+    $('acup').onclick=async()=>{const v=read();if(!v)return;busy(true);m('Creating your account…');try{const r1=await BE.signUp(...v);if(r1.needsConfirm){busy(false);m('Almost done: open the email we sent you to confirm, then sign in here.');return}close();await useAccount(r1.user)}catch(e){busy(false);m(e.message)}};
+    $('ac-pass').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('acin').click()}};
+  }
+  document.getElementById('acx').onclick=close;const bg=document.getElementById('bg');if(bg)bg.onclick=e=>{if(e.target.id==='bg')close()}}
+document.getElementById('acct').onclick=acctSheet;
+async function bootSync(){
+  try{BE=window.PT_BACKEND||(window.PT_CONFIG&&window.PT_CONFIG.supabaseUrl?await supabaseBackend(window.PT_CONFIG):null)}catch(e){BE=null}
+  if(!BE)return;drawAcct();
+  let u=null;try{u=await BE.session()}catch(e){}
+  if(u&&(!who||who.id!==u.id))await useAccount(u);else if(u)syncNow();else if(who)leaveAccount();
+  window.addEventListener('online',syncNow);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
+  setInterval(()=>{if(document.visibilityState!=='hidden')syncNow()},60000)}
 render();
+bootSync();
 }
 </script>
