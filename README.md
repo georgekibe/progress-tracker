@@ -2,7 +2,7 @@
 
 A phone-first web app for planning tasks across the days of a week, ticking them off, and seeing progress as percentages for the day, week, month and year.
 
-It's one HTML file with no build framework. Data is always saved on the device first, so the app works offline. With a free Supabase project, people can sign in and their data syncs across phone and laptop; each account is kept separate.
+It's one HTML page with no build framework. Data is always saved on the device first, and after one visit the app opens and works with no internet. With a free Supabase project, people can sign in and their data syncs across phone and laptop; each account is kept separate.
 
 ## What it does
 
@@ -17,7 +17,8 @@ It's one HTML file with no build framework. Data is always saved on the device f
 | **Year** | Built from the months: a month-by-month list plus per-task totals. |
 | **Period lists** | Week → day by day, Month → week by week, Year → month by month, Task → month by month. Tap a row to open it. |
 | **Task details** | Stats, rename, Plan and Done rows for any week, and a list of every week the task appears in. |
-| **Accounts and sync** | Optional, switched on when `config.json` exists. Sign up or in with email and password. Each account has its own data on the device and online, and two people can share one site or one device. Changes sync about 1 second after an edit, when the app comes back into view, every minute, and when the connection returns. If both devices changed, the newer copy wins. Offline edits are kept and pushed later. |
+| **Accounts and sync** | Optional, switched on when `config.json` exists. Sign up or in with email and password. Each account has its own data on the device and online, and two people can share one site or one device. Changes sync about 1 second after an edit, when the app comes back into view, every minute, and when the connection returns. Offline edits are kept and marked as waiting (yellow dot), then uploaded as soon as the connection returns or you tap anything. If two devices both changed things offline, the changes are merged item by item (ticks, plans, tasks), so nothing is lost. |
+| **Offline start** | A service worker caches the page, icons, fonts and the sign-in library, so the home-screen app opens with no internet. Updates arrive the next time it opens online. |
 | **Data** | Copy or download a backup (JSON) and a CSV. Import or restore from pasted text or a file. Clear all data (two taps). |
 
 ## Project layout
@@ -25,12 +26,14 @@ It's one HTML file with no build framework. Data is always saved on the device f
 ```
 src/app.html          The app. Single source of truth (also what the Claude preview shows).
 src/shell-head.html   <head> for the phone version: home-screen name, icon, theme colour.
-scripts/build.mjs     Builds dist/index.html = shell-head (+ config.json if present) + app.
+scripts/build.mjs     Builds dist/: index.html (shell-head + config.json if present + app), sw.js, manifest, icons.
+src/sw.js             Service worker template (offline start).
+src/icons/            Home-screen icons.
 supabase/schema.sql   One-time database setup for accounts and sync.
 config.example.json   Copy to config.json and fill in your Supabase URL and key.
 scripts/serve.mjs     Static server on http://localhost:4173 (used by the tests).
-dist/index.html       The file to upload to Netlify. Generated, don't edit by hand.
-tests/                Playwright regression suite (90 tests × 2 devices).
+dist/                 The folder to upload to Netlify. Generated, don't edit by hand.
+tests/                Playwright regression suite (96 tests × 2 devices).
   helpers/app.ts      Shared helpers: fixed clock, openApp, addTask, state(), wipe().
   helpers/cloud.ts    Fake sync server shared across browser contexts (= devices / people).
 ```
@@ -63,6 +66,7 @@ All tests run on a fixed clock (Saturday 5 Dec 2026, 12:00 Africa/Nairobi), so e
 | `sandbox.spec.ts` | Works in a sandboxed frame with no form submits and a blocked clipboard (the bug behind "Add to week does nothing") |
 | `breakdowns.spec.ts` | Month by month (year), week by week (month), day by day (week), per-task month by month; rows match the views and open them |
 | `sync.spec.ts` | Hidden without a backend, form validation, empty new account, bring device data, phone and laptop in step, two people separate, shared device sign out and in, stays signed in, offline then catch up, newer online copy wins |
+| `offline.spec.ts` | Opens and works with no internet (service worker), manifest and icons, waiting changes upload when back online or on a tap, offline edits on two devices merged (ticks, unticks, new tasks), one-sided changes taken as is |
 | `layout.spec.ts` | No sideways scroll at 360px in light and dark, dark background, sheet buttons stay on screen |
 
 ## Making a change
@@ -71,7 +75,7 @@ All tests run on a fixed clock (Saturday 5 Dec 2026, 12:00 Africa/Nairobi), so e
 2. Add or update a test in `tests/` for the new behaviour.
 3. Run `npm test`. Everything must pass.
 4. Add a line to `CHANGELOG.md` and commit.
-5. Upload `dist/index.html` to the **same** Netlify site. Data lives per web address, so a new site starts empty.
+5. Upload the `dist` folder to the **same** Netlify site. Data lives per web address, so a new site starts empty.
 
 ### Rules that keep existing data safe
 
@@ -98,7 +102,7 @@ Days are numbered 0 = Monday to 6 = Sunday. Weeks start on Monday.
 3. **Authentication → URL Configuration**: set **Site URL** to your Netlify address, e.g. `https://george-progress.netlify.app`.
 4. Optional: **Authentication → Sign In / Providers → Email** → turn off **Confirm email** if you don't want a confirmation email step.
 5. **Project Settings → API Keys**: copy the **Project URL** and the **anon / publishable** key into `config.json` (see `config.example.json`). This key is meant to be public; security comes from step 2.
-6. `npm test`, then upload `dist/index.html` to Netlify.
+6. `npm test`, then upload the `dist` folder to Netlify.
 
 Free-plan notes: a project with no activity for about a week is paused and can be restored from the dashboard. The sign-in library loads from cdn.jsdelivr.net on first use.
 The Supabase adapter (`supabaseBackend` in `src/app.html`) is thin. The tests cover the app's sync logic through the same interface using `tests/helpers/cloud.ts`.

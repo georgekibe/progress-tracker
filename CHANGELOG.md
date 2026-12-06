@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 — 2026-12-05
+- Offline first: a service worker caches the app, so it opens and works with no internet after one visit. Adds a web manifest and icons.
+- Sync merges item by item when two devices changed things offline (three-way merge against the last synced copy), instead of the newer copy replacing the older.
+- Waiting changes are shown (yellow dot and message), uploaded when the connection returns, and nudged by any tap while online.
+- The sign-in library is retried when the connection returns if it couldn't load at start.
+- The build now outputs a dist/ folder (index.html, sw.js, manifest, icons).
+- New `offline.spec.ts`.
+
 ## 1.2.0 — 2026-12-05
 - Accounts and sync (optional, Supabase free plan): email sign-up and sign-in, data per account on the device and online, phone and laptop in step, two people kept separate, sign out returns to the device's own data, offer to bring existing device data into a new account, offline edits synced later, status dot and Sync now.
 - Save timestamps always move forward, so the newer copy wins reliably.

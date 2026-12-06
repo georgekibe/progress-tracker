@@ -24,7 +24,7 @@ h1{font:700 clamp(34px,8vw,46px)/1 Outfit,sans-serif;letter-spacing:-.03em;margi
 .acct .av{width:26px;height:26px;border-radius:50%;background:var(--lime);color:var(--on);display:grid;place-items:center;font:700 14px Outfit,sans-serif;flex:none}
 .acct .em{overflow:hidden;text-overflow:ellipsis}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
-.dot.ok{background:#3bb54a}.dot.syncing{background:#e7b416}.dot.offline,.dot.error{background:var(--hot)}
+.dot.ok{background:#3bb54a}.dot.pend{background:#e7b416!important}.dot.syncing{background:#e7b416}.dot.offline,.dot.error{background:var(--hot)}
 .sheet input[type=email],.sheet input[type=password]{font:16px Inter,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);width:100%}
 .okline{font-size:14px;color:var(--mute)}
 .subt{display:inline-flex;align-items:center;gap:8px;font:600 18px/1.1 Outfit,sans-serif;margin:0;color:var(--ink)}
@@ -741,20 +741,45 @@ async function supabaseBackend(c){
     async push(d){const u=await me();if(!u)throw new Error('Signed out');const {error}=await sb.from('trackers').upsert({user_id:u.id,data:d,updated_at:new Date().toISOString()});if(error)fail(error)}
   }}
 const hasData=x=>!!x&&!x.sample&&(x.tasks.length||Object.keys(x.done).length);
-async function syncNow(){if(!BE||!who)return;sync.st='syncing';drawAcct();
-  try{const r0=await BE.pull(),local=state.updatedAt||0;
-    if(!r0){if(hasData(state))await BE.push(state)}
-    else{const remote=r0.data.updatedAt||0;
-      if(remote>local){state=normalize(r0.data);state.v2=1;save(false);render()}
-      else if(local>remote)await BE.push(state)}
+/* the copy both sides agreed on at the last sync; used to merge when both changed */
+const getBase=()=>{try{return JSON.parse(localStorage.getItem(SK+'.base'))}catch(e){return null}};
+const setBase=x=>{try{localStorage.setItem(SK+'.base',JSON.stringify(x))}catch(e){}};
+const pending=()=>{const b=getBase();return !!who&&(!b||(state.updatedAt||0)!==(b.updatedAt||0))&&hasData(state)};
+const J=x=>JSON.stringify(x===undefined?null:x);
+/* three-way merge: for every item, keep the side that changed it since the last sync */
+function merge3(B,L,R){
+  const pick=(b,l,r)=>J(l)===J(r)?l:J(l)!==J(b)?l:r;
+  const M={weeks:{},done:{},tasks:[],sample:false,v2:1};
+  const tid=new Set([...L.tasks,...R.tasks].map(t=>t.id));
+  tid.forEach(id=>{const f=a=>a.find(t=>t.id===id);const t=pick(f(B.tasks),f(L.tasks),f(R.tasks))||f(L.tasks)||f(R.tasks);M.tasks.push(t)});
+  new Set([...Object.keys(L.weeks),...Object.keys(R.weeks),...Object.keys(B.weeks)]).forEach(k=>{const b=B.weeks[k]||[],l=L.weeks[k]||[],r=R.weeks[k]||[];
+    const ids=new Set([...b,...l,...r].map(g=>g.id)),out=[];
+    ids.forEach(id=>{const f=a=>a.find(g=>g.id===id);const g=pick(f(b),f(l),f(r));if(g)out.push(g)});
+    if(out.length||L.weeks[k]||R.weeks[k])M.weeks[k]=out});
+  new Set([...Object.keys(L.done),...Object.keys(R.done),...Object.keys(B.done)]).forEach(k=>{const b=B.done[k]||[],l=L.done[k]||[],r=R.done[k]||[];
+    const out=[...new Set([...b,...l,...r])].filter(id=>{const ib=b.includes(id),il=l.includes(id),ir=r.includes(id);return il===ir?il:il!==ib?il:ir});
+    if(out.length)M.done[k]=out});
+  return M}
+let syncing=false,again=false;
+async function syncNow(){if(!BE||!who)return;if(syncing){again=true;return}syncing=true;sync.st='syncing';drawAcct();
+  try{const r0=await BE.pull(),B=getBase(),L=state;
+    if(!r0){if(hasData(L))await BE.push(L);setBase(L)}
+    else{const R=normalize(r0.data);R.v2=1;
+      const lc=!B||(L.updatedAt||0)!==(B.updatedAt||0),rc=!B||(R.updatedAt||0)!==(B.updatedAt||0);
+      if(B&&lc&&rc){const M=merge3(normalize(B),L,R);M.updatedAt=Math.max(L.updatedAt||0,R.updatedAt||0)+1;state=M;save(false);await BE.push(M);setBase(M);render()}
+      else if(rc&&(B||(R.updatedAt||0)>(L.updatedAt||0)||!hasData(L))){state=R;save(false);setBase(R);render()}
+      else if(lc){await BE.push(L);setBase(L)}
+      else setBase(L)}
     sync={st:'ok',at:Date.now(),msg:''}}
-  catch(e){sync={st:navigator.onLine===false?'offline':'error',at:sync.at,msg:e.message}}
-  drawAcct()}
+  catch(e){sync={st:navigator.onLine===false||/fetch|network|offline/i.test(e.message)?'offline':'error',at:sync.at,msg:e.message}}
+  syncing=false;drawAcct();if(again){again=false;syncNow()}}
 function ago(t){if(!t)return 'not yet';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?`${m} min ago`:`${Math.round(m/60)} h ago`}
 function drawAcct(){const b=document.getElementById('acct');if(!BE){b.hidden=true;return}b.hidden=false;
-  b.innerHTML=who?`<span class="av">${esc((who.email||'?')[0].toUpperCase())}</span><span class="em">${esc(who.email)}</span><span class="dot ${sync.st}"></span>`:'Sign in to sync';
+  b.innerHTML=who?`<span class="av">${esc((who.email||'?')[0].toUpperCase())}</span><span class="em">${esc(who.email)}</span><span class="dot ${sync.st}${pending()&&sync.st!=='syncing'?' pend':''}"></span>`:'Sign in to sync';
+  b.title=who?syncLine().replace(/<[^>]+>/g,''):'';
   const st=document.getElementById('acst');if(st)st.innerHTML=syncLine()}
-function syncLine(){return {ok:`Synced ${ago(sync.at)}.`,syncing:'Syncing…',offline:'Offline. Changes are saved on this device and will sync when you are back online.',error:`Could not sync: ${esc(sync.msg)}`,off:'Not synced yet.'}[sync.st]}
+function syncLine(){const w=pending()?' Changes are saved on this device and will upload as soon as you are online.':'';
+  return {ok:`Synced ${ago(sync.at)}.`,syncing:'Syncing…',offline:'You are offline.'+(w||' Everything still works on this device.'),error:`Could not sync: ${esc(sync.msg)}.`+w,off:'Not synced yet.'+w}[sync.st]}
 async function useAccount(u){who={id:u.id,email:u.email};try{localStorage.setItem(KEY+'.who',JSON.stringify(who))}catch(e){}
   SK=KEY+':'+u.id;loadState();cur=today();render();drawAcct();
   let r0=null;try{r0=await BE.pull()}catch(e){}
@@ -791,15 +816,21 @@ function acctSheet(){const box=document.getElementById('sheet'),close=()=>box.in
   }
   document.getElementById('acx').onclick=close;const bg=document.getElementById('bg');if(bg)bg.onclick=e=>{if(e.target.id==='bg')close()}}
 document.getElementById('acct').onclick=acctSheet;
-async function bootSync(){
-  try{BE=window.PT_BACKEND||(window.PT_CONFIG&&window.PT_CONFIG.supabaseUrl?await supabaseBackend(window.PT_CONFIG):null)}catch(e){BE=null}
-  if(!BE)return;drawAcct();
+let booted=false;
+async function bootSync(){if(booted)return;
+  try{BE=window.PT_BACKEND||(window.PT_CONFIG&&window.PT_CONFIG.supabaseUrl?await supabaseBackend(window.PT_CONFIG):null)}
+  catch(e){BE=null;window.addEventListener('online',bootSync,{once:true});return}
+  if(!BE)return;booted=true;drawAcct();
   let u=null;try{u=await BE.session()}catch(e){}
   if(u&&(!who||who.id!==u.id))await useAccount(u);else if(u)syncNow();else if(who)leaveAccount();
   window.addEventListener('online',syncNow);
+  window.addEventListener('offline',()=>{sync.st='offline';drawAcct()});
+  /* any tap while online also gives sync a nudge (cheap: syncs only when something changed or every 15 s) */
+  let lastTap=0;document.addEventListener('click',()=>{if(navigator.onLine===false)return;const n=Date.now();if(pending()||n-lastTap>15000){lastTap=n;schedulePush()}},true);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
   setInterval(()=>{if(document.visibilityState!=='hidden')syncNow()},60000)}
 render();
 bootSync();
+if('serviceWorker' in navigator&&window.PT_SW&&location.protocol!=='file:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
 </script>

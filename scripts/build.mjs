@@ -1,7 +1,11 @@
-// Builds dist/index.html (the phone / Netlify version) from src/app.html.
+// Builds dist/ (the folder to put on Netlify) from src/.
+//   dist/index.html            src/shell-head.html (+ config.json if present) + src/app.html
+//   dist/sw.js                 offline support, versioned by a hash of the page
+//   dist/manifest.webmanifest  home-screen app details
+//   dist/icons/*               app icons
 // src/app.html is the single source of truth; it is also what the Claude preview shows.
-// If config.json exists (Supabase URL + anon key), accounts and sync are switched on in the build.
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 const app = readFileSync('src/app.html', 'utf8').replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '');
 let head = readFileSync('src/shell-head.html', 'utf8');
 if (existsSync('config.json')) {
@@ -12,6 +16,15 @@ if (existsSync('config.json')) {
 } else console.log('Accounts and sync: off (no config.json)');
 const i = app.indexOf('<div class="wrap">');
 if (i < 0) throw new Error('src/app.html is missing <div class="wrap">');
-mkdirSync('dist', { recursive: true });
-writeFileSync('dist/index.html', head + app.slice(0, i) + '</head><body>\n' + app.slice(i) + '\n</body></html>');
-console.log('Built dist/index.html');
+const html = head + app.slice(0, i) + '</head><body>\n' + app.slice(i) + '\n</body></html>';
+mkdirSync('dist/icons', { recursive: true });
+writeFileSync('dist/index.html', html);
+const version = createHash('sha256').update(html).digest('hex').slice(0, 10);
+writeFileSync('dist/sw.js', readFileSync('src/sw.js', 'utf8').replace('__VERSION__', version));
+for (const f of readdirSync('src/icons')) copyFileSync('src/icons/' + f, 'dist/icons/' + f);
+writeFileSync('dist/manifest.webmanifest', JSON.stringify({
+  name: 'Progress Tracker', short_name: 'Progress', start_url: './', scope: './', display: 'standalone',
+  background_color: '#ffffff', theme_color: '#d4f54a',
+  icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
+}, null, 2));
+console.log('Built dist/ (version ' + version + ')');

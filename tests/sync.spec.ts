@@ -139,7 +139,7 @@ test.describe('Accounts and sync', () => {
     await addTask(page, 'Boxing', [5]);
     await expect(page.locator('#acct .dot')).toHaveClass(/error|offline/);
     await page.locator('#acct').click();
-    await expect(page.locator('#acst')).toContainText('Could not sync');
+    await expect(page.locator('#acst')).toContainText('will upload as soon as you are online');
     await page.locator('#acx').click();
     await expect(page.locator('.row', { hasText: 'Boxing' })).toBeVisible();
     cloud.offline = false;
