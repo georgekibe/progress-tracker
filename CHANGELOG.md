@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.3.1 — unreleased (bundled, not pushed yet)
+- Show / Hide password reworked: the button sits inside the password box, one tap reveals every password box on the screen (including "Repeat password"), and the keyboard and cursor stay where they were.
+
 ## 1.3.0 — 2026-12-06
 - The app version is shown at the bottom of the app (taken from package.json at build time).
 

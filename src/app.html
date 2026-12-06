@@ -32,8 +32,9 @@ h1{font:700 clamp(34px,8vw,46px)/1 Outfit,sans-serif;letter-spacing:-.03em;margi
 .authlogo{width:30px;height:30px;border-radius:50%;border:5px solid var(--ink);border-left-color:var(--lime);border-bottom-color:var(--lime);flex:none}
 .lblrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .linkb.small{font-size:14px;color:var(--hot);padding:0}
-.pwrow{display:flex;gap:6px}.pwrow input{flex:1}
-.eye{border:1.5px solid var(--line);background:var(--soft);border-radius:12px;padding:0 12px;font-size:14px;font-weight:600}
+.pwrow{position:relative}.pwrow input{width:100%;padding-right:72px!important}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-width:56px;height:36px;border:0;background:none;border-radius:9px;padding:0 10px;font-size:14px;font-weight:600;color:var(--hot)}
+.eye:focus-visible{outline:2px solid var(--hot)}
 .linkb.left{justify-self:start;color:var(--hot)}
 .swap{font-size:14px;color:var(--mute);text-align:center}.swap .linkb{color:var(--hot)}
 .more{border-top:1px solid var(--line);padding-top:10px}.more summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}.more[open]{display:grid;gap:10px}
@@ -824,8 +825,15 @@ function nice(m){m=String(m||'');
   if(/weak|at least|should be/i.test(m)&&/password/i.test(m))return 'Choose a stronger password: at least 6 characters.';
   if(/fetch|network|offline/i.test(m))return 'No connection. Check your internet and try again.';
   return m}
-const eye=id=>`<button type="button" class="eye" data-for="${id}" aria-label="Show password">Show</button>`;
-function bindEyes(box){box.querySelectorAll('.eye').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.for),show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show';b.setAttribute('aria-label',show?'Hide password':'Show password')})}
+const eye=id=>`<button type="button" class="eye" data-for="${id}" aria-label="Show password" aria-pressed="false">Show</button>`;
+/* one Show/Hide per screen: reveals every password box on it (incl. "repeat"), keeps the keyboard and cursor where they were */
+function bindEyes(box){box.querySelectorAll('.eye').forEach(b=>{
+  b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('mousedown',e=>e.preventDefault());
+  b.onclick=()=>{const sheet=b.closest('.sheet'),show=b.getAttribute('aria-pressed')!=='true',f=document.activeElement;
+    const sel=f&&f.dataset&&f.dataset.pw!==undefined?[f.selectionStart,f.selectionEnd]:null;
+    sheet.querySelectorAll('input[data-pw]').forEach(i=>i.type=show?'text':'password');
+    sheet.querySelectorAll('.eye').forEach(x=>{x.textContent=show?'Hide':'Show';x.setAttribute('aria-pressed',show);x.setAttribute('aria-label',show?'Hide password':'Show password')});
+    if(sel){f.focus();try{f.setSelectionRange(sel[0],sel[1])}catch(e){}}}})}
 const validEmail=e=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 function acctSheet(mode){const box=document.getElementById('sheet'),close=()=>box.innerHTML='';
   if(who){
@@ -833,8 +841,8 @@ function acctSheet(mode){const box=document.getElementById('sheet'),close=()=>bo
       <div class="hint">Everything you do is saved online and shows the same on every phone or laptop where you sign in. Other people's accounts are kept completely separate.</div>
       <div class="acts"><button type="button" class="cancel" id="acout">Sign out</button><button type="button" class="save" id="acsync">Sync now</button></div>
       <details class="more" id="acpw"><summary>Change password</summary>
-        <div class="fld"><label for="pw-new">New password</label><div class="pwrow"><input type="password" id="pw-new" autocomplete="new-password" placeholder="At least 6 characters">${eye('pw-new')}</div></div>
-        <div class="fld"><label for="pw-new2">Repeat new password</label><input type="password" id="pw-new2" autocomplete="new-password"></div>
+        <div class="fld"><label for="pw-new">New password</label><div class="pwrow"><input type="password" data-pw id="pw-new" autocomplete="new-password" placeholder="At least 6 characters">${eye('pw-new')}</div></div>
+        <div class="fld"><label for="pw-new2">Repeat new password</label><input type="password" data-pw id="pw-new2" autocomplete="new-password"></div>
         <div class="need" id="pwmsg" role="status"></div><button type="button" class="save wide" id="pwgo">Save new password</button></details>
       <details class="more" id="acdel"><summary>Delete account</summary>
         <div class="hint">Deletes your account and everything saved online. Data on this device goes back to the device's own copy.</div>
@@ -855,8 +863,8 @@ function acctSheet(mode){const box=document.getElementById('sheet'),close=()=>bo
     box.innerHTML=`<div class="sheetbg authpage" id="bg"><div class="sheet" role="dialog" aria-label="${title}"><div class="authbrand"><span class="authlogo"></span>Progress Tracker</div><h3>${title}</h3>
       <div class="hint">${mode==='forgot'?'Enter your email and we will send you a link to choose a new password.':'Keep the same tasks on your phone and laptop. Each person uses their own email and only sees their own data.'}</div>
       <div class="fld"><label for="ac-email">Email</label><input type="email" id="ac-email" autocomplete="username" inputmode="email" value="${esc(acctSheet.email||'')}"></div>
-      ${mode!=='forgot'?`<div class="fld"><div class="lblrow"><label for="ac-pass">Password</label>${mode==='in'?'<button type="button" class="linkb small" id="acforgot">Forgot password?</button>':''}</div><div class="pwrow"><input type="password" id="ac-pass" autocomplete="${mode==='up'?'new-password':'current-password'}" placeholder="At least 6 characters">${eye('ac-pass')}</div></div>`:''}
-      ${mode==='up'?`<div class="fld"><label for="ac-pass2">Repeat password</label><input type="password" id="ac-pass2" autocomplete="new-password"></div>`:''}
+      ${mode!=='forgot'?`<div class="fld"><div class="lblrow"><label for="ac-pass">Password</label>${mode==='in'?'<button type="button" class="linkb small" id="acforgot">Forgot password?</button>':''}</div><div class="pwrow"><input type="password" data-pw id="ac-pass" autocomplete="${mode==='up'?'new-password':'current-password'}" placeholder="At least 6 characters">${eye('ac-pass')}</div></div>`:''}
+      ${mode==='up'?`<div class="fld"><label for="ac-pass2">Repeat password</label><input type="password" data-pw id="ac-pass2" autocomplete="new-password"></div>`:''}
       <div class="need" id="acmsg" role="status"></div>
       <button type="button" class="linkb left" id="acresend" hidden>Resend confirmation email</button>
       <div class="acts">${mode==='in'?'<button type="button" class="save" id="acin">Sign in</button>':mode==='up'?'<button type="button" class="save" id="acup">Create account</button>':'<button type="button" class="save" id="acsend">Send reset link</button>'}</div>
@@ -884,8 +892,8 @@ function acctSheet(mode){const box=document.getElementById('sheet'),close=()=>bo
 /* opened from the reset link in the email */
 function newPasswordSheet(u){const box=document.getElementById('sheet');
   box.innerHTML=`<div class="sheetbg authpage"><div class="sheet" role="dialog" aria-label="Choose a new password"><div class="authbrand"><span class="authlogo"></span>Progress Tracker</div><h3>Choose a new password</h3><div class="hint">For ${esc(u?u.email:'your account')}.</div>
-    <div class="fld"><label for="np-1">New password</label><div class="pwrow"><input type="password" id="np-1" autocomplete="new-password" placeholder="At least 6 characters">${eye('np-1')}</div></div>
-    <div class="fld"><label for="np-2">Repeat new password</label><input type="password" id="np-2" autocomplete="new-password"></div>
+    <div class="fld"><label for="np-1">New password</label><div class="pwrow"><input type="password" data-pw id="np-1" autocomplete="new-password" placeholder="At least 6 characters">${eye('np-1')}</div></div>
+    <div class="fld"><label for="np-2">Repeat new password</label><input type="password" data-pw id="np-2" autocomplete="new-password"></div>
     <div class="need" id="npmsg" role="status"></div><div class="acts"><button type="button" class="save" id="npgo">Save and sign in</button></div></div></div>`;
   const $=id=>document.getElementById(id),m=t=>$('npmsg').textContent=t;bindEyes(box);
   $('npgo').onclick=async()=>{const a=$('np-1').value;if(a.length<6)return m('Password must be at least 6 characters.');if(a!==$('np-2').value)return m('The two passwords do not match.');

@@ -76,7 +76,29 @@ test.describe('Account features', () => {
     const pw = page.locator('#ac-pass'), eye = page.locator('.eye[data-for="ac-pass"]');
     await expect(pw).toHaveAttribute('type', 'password');
     await eye.click(); await expect(pw).toHaveAttribute('type', 'text'); await expect(eye).toHaveText('Hide');
-    await eye.click(); await expect(pw).toHaveAttribute('type', 'password');
+    await expect(eye).toHaveAttribute('aria-pressed', 'true');
+    await eye.click(); await expect(pw).toHaveAttribute('type', 'password'); await expect(eye).toHaveText('Show');
+  });
+
+  test('show reveals the repeat box too, and typing carries on where it was', async () => {
+    await page.locator('#acct').click(); await page.locator('#tomode').click();
+    await page.locator('#ac-pass').fill('secret12');
+    await page.locator('#ac-pass').press('ArrowLeft');
+    await page.locator('.eye[data-for="ac-pass"]').click();
+    await expect(page.locator('#ac-pass')).toHaveAttribute('type', 'text');
+    await expect(page.locator('#ac-pass2')).toHaveAttribute('type', 'text');
+    await expect(page.locator('#ac-pass')).toBeFocused();
+    await page.keyboard.type('X');
+    await expect(page.locator('#ac-pass')).toHaveValue('secret1X2');
+    await page.locator('.eye[data-for="ac-pass"]').click();
+    await expect(page.locator('#ac-pass2')).toHaveAttribute('type', 'password');
+  });
+
+  test('the Show button sits inside the password box', async () => {
+    await page.locator('#acct').click();
+    const [i, b] = [await page.locator('#ac-pass').boundingBox(), await page.locator('.eye[data-for="ac-pass"]').boundingBox()];
+    expect(b!.x).toBeGreaterThan(i!.x); expect(b!.x + b!.width).toBeLessThanOrEqual(i!.x + i!.width + 1);
+    expect(b!.y).toBeGreaterThanOrEqual(i!.y); expect(b!.y + b!.height).toBeLessThanOrEqual(i!.y + i!.height + 1);
   });
 
   test('forgot password sends a reset link without saying whether the account exists', async () => {
