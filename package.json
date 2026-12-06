@@ -1,6 +1,6 @@
 {
   "name": "progress-tracker",
-  "version": "1.3.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Progress Tracker: plan weekly tasks on days, tick them off and see day, week, month and year percentages.",
   "scripts": {

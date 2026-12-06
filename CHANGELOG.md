@@ -1,6 +1,16 @@
 # Changelog
 
-## 1.3.0 — 2026-12-05
+## 1.0.0 — 2026-12-06
+First release on GitHub. Everything below, in one version:
+- Weekly planning: a lifetime task list, a count per week, and specific days; scored as done ÷ planned.
+- Day, Week, Month, Year and Tasks views with percentages and period lists; plan across months and years.
+- Extras, task details, backup and restore, CSV.
+- Offline first (service worker), with optional Supabase accounts and item-by-item merged sync.
+- Playwright regression suite: 96 tests on iPhone 13 and desktop.
+
+Earlier milestones (built before the repository existed):
+
+## 0.4.0 — 2026-12-05
 - Offline first: a service worker caches the app, so it opens and works with no internet after one visit. Adds a web manifest and icons.
 - Sync merges item by item when two devices changed things offline (three-way merge against the last synced copy), instead of the newer copy replacing the older.
 - Waiting changes are shown (yellow dot and message), uploaded when the connection returns, and nudged by any tap while online.
@@ -8,18 +18,18 @@
 - The build now outputs a dist/ folder (index.html, sw.js, manifest, icons).
 - New `offline.spec.ts`.
 
-## 1.2.0 — 2026-12-05
+## 0.3.0 — 2026-12-05
 - Accounts and sync (optional, Supabase free plan): email sign-up and sign-in, data per account on the device and online, phone and laptop in step, two people kept separate, sign out returns to the device's own data, offer to bring existing device data into a new account, offline edits synced later, status dot and Sync now.
 - Save timestamps always move forward, so the newer copy wins reliably.
 - `supabase/schema.sql`, `config.example.json`; the build switches sync on when `config.json` exists.
 - New `sync.spec.ts` with a fake sync server shared across browser contexts.
 
-## 1.1.0 — 2026-12-05
+## 0.2.0 — 2026-12-05
 - Progress by period on every view: Year shows month by month, Month shows week by week (only days inside the month), Week shows day by day, and each task's page shows month by month for that task. Every row opens its period.
 - New `breakdowns.spec.ts` regression tests.
 
-## 1.0.0 — 2026-12-05
-First tracked release, with a full regression suite.
+## 0.1.0 — 2026-12-05
+First tracked build, with a full regression suite.
 
 - Name is Progress Tracker; the subtitle changes per tab (Daily, Weekly, Monthly, Yearly Wins, All Tasks, Task Details).
 - Backup (copy or download JSON), CSV export, import or restore from pasted text or a file, and Clear all data.
