@@ -40,8 +40,10 @@ async function device(ctx: BrowserContext, cloud: FakeCloud) {
 }
 async function account(page: Page, email: string, mode: 'up' | 'in') {
   await page.locator('#acct').click();
+  if (mode === 'up') await page.locator('#tomode').click();
   await page.locator('#ac-email').fill(email);
   await page.locator('#ac-pass').fill('secret123');
+  if (mode === 'up') await page.locator('#ac-pass2').fill('secret123');
   await page.locator(mode === 'up' ? '#acup' : '#acin').click();
   await expect(page.locator('#acct')).toContainText(email);
 }

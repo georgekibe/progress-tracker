@@ -10,6 +10,10 @@ export class FakeCloud {
   rows = new Map<string, any>();
   offline = false;
   pushes = 0;
+  resets: string[] = [];
+  resends: string[] = [];
+  /** an email that exists but is not confirmed yet */
+  unconfirmed = new Set<string>();
 
   async attach(ctx: BrowserContext) {
     await ctx.exposeBinding('__cloud', (_src, op: string, a: any) => {
@@ -22,10 +26,15 @@ export class FakeCloud {
       if (op === 'signin') {
         const u = this.users.get(a.email);
         if (!u || u.pw !== a.pw) return { error: 'Invalid login credentials' };
+        if (this.unconfirmed.has(a.email)) return { error: 'Email not confirmed' };
         return { user: { id: u.id, email: a.email } };
       }
       if (op === 'pull') return { row: this.rows.has(a.uid) ? { data: JSON.parse(JSON.stringify(this.rows.get(a.uid))) } : null };
       if (op === 'push') { this.rows.set(a.uid, a.data); this.pushes++; return {}; }
+      if (op === 'reset') { this.resets.push(a.email); return {}; }
+      if (op === 'resend') { this.resends.push(a.email); return {}; }
+      if (op === 'setpw') { for (const [, u] of this.users) if (u.id === a.uid) u.pw = a.pw; return {}; }
+      if (op === 'delete') { for (const [e, u] of this.users) if (u.id === a.uid) this.users.delete(e); this.rows.delete(a.uid); return {}; }
       return { error: 'unknown op' };
     });
     await ctx.addInitScript(() => {
@@ -38,6 +47,12 @@ export class FakeCloud {
         signOut: async () => localStorage.removeItem('fake.session'),
         pull: async () => (await call('pull', { uid: me().id })).row,
         push: async (data: any) => { await call('push', { uid: me().id, data }); },
+        resetPassword: async (email: string) => { await call('reset', { email }); },
+        resend: async (email: string) => { await call('resend', { email }); },
+        updatePassword: async (pw: string) => { await call('setpw', { uid: me().id, pw }); },
+        deleteAccount: async () => { await call('delete', { uid: me().id }); localStorage.removeItem('fake.session'); },
+        // tests call window.__fireAuth(event, user) to act like the reset or confirm link was opened
+        onAuthEvent: (cb: any) => { (window as any).__fireAuth = (ev: string, u: any) => { if (u) localStorage.setItem('fake.session', JSON.stringify(u)); cb(ev, u); }; },
       };
     });
   }

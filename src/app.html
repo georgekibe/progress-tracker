@@ -26,6 +26,18 @@ h1{font:700 clamp(34px,8vw,46px)/1 Outfit,sans-serif;letter-spacing:-.03em;margi
 .dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
 .dot.ok{background:#3bb54a}.dot.pend{background:#e7b416!important}.dot.syncing{background:#e7b416}.dot.offline,.dot.error{background:var(--hot)}
 .sheet input[type=email],.sheet input[type=password]{font:16px Inter,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);width:100%}
+.authpage{background:var(--bg)!important;align-items:flex-start!important;overflow-y:auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px))}
+.authpage .sheet{max-width:420px;margin:auto;border-radius:24px;padding:24px 20px;border:1px solid var(--line);background:var(--bg)}
+.authbrand{display:flex;align-items:center;gap:10px;font:700 22px/1 Outfit,sans-serif;letter-spacing:-.02em;margin-bottom:6px}
+.authlogo{width:30px;height:30px;border-radius:50%;border:5px solid var(--ink);border-left-color:var(--lime);border-bottom-color:var(--lime);flex:none}
+.pwrow{display:flex;gap:6px}.pwrow input{flex:1}
+.eye{border:1.5px solid var(--line);background:var(--soft);border-radius:12px;padding:0 12px;font-size:14px;font-weight:600}
+.linkb.left{justify-self:start;color:var(--hot)}
+.swap{font-size:14px;color:var(--mute);text-align:center}.swap .linkb{color:var(--hot)}
+.more{border-top:1px solid var(--line);padding-top:10px}.more summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}.more[open]{display:grid;gap:10px}
+.wide{width:100%;padding:13px;border-radius:12px;border:0;font-weight:600}
+.del.wide{border:1.5px solid var(--hot)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;z-index:20;max-width:calc(100% - 32px);text-align:center}
 .okline{font-size:14px;color:var(--mute)}
 .subt{display:inline-flex;align-items:center;gap:8px;font:600 18px/1.1 Outfit,sans-serif;margin:0;color:var(--ink)}
 .subt::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--hot)}
@@ -737,6 +749,11 @@ async function supabaseBackend(c){
       return {user:data.session?{id:data.user.id,email:data.user.email}:null,needsConfirm:!data.session}},
     async signIn(email,password){const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)fail(error);return {id:data.user.id,email:data.user.email}},
     async signOut(){await sb.auth.signOut()},
+    async resetPassword(email){const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)fail(error)},
+    async updatePassword(password){const {error}=await sb.auth.updateUser({password});if(error)fail(error)},
+    async resend(email){const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+location.pathname}});if(error)fail(error)},
+    async deleteAccount(){const {error}=await sb.rpc('delete_my_account');if(error)fail(error);await sb.auth.signOut()},
+    onAuthEvent(cb){sb.auth.onAuthStateChange((ev,ses)=>cb(ev,ses&&ses.user?{id:ses.user.id,email:ses.user.email}:null))},
     async pull(){const u=await me();if(!u)throw new Error('Signed out');const {data,error}=await sb.from('trackers').select('data').eq('user_id',u.id).maybeSingle();if(error)fail(error);return data?{data:data.data}:null},
     async push(d){const u=await me();if(!u)throw new Error('Signed out');const {error}=await sb.from('trackers').upsert({user_id:u.id,data:d,updated_at:new Date().toISOString()});if(error)fail(error)}
   }}
@@ -793,34 +810,93 @@ function bringSheet(guest){const box=document.getElementById('sheet');
     <div class="acts"><button type="button" class="cancel" id="bno">No, start empty</button><button type="button" class="save" id="byes">Yes, bring them</button></div></div></div>`;
   document.getElementById('byes').onclick=()=>{state=normalize(guest);state.v2=1;box.innerHTML='';save();render()};
   document.getElementById('bno').onclick=()=>{box.innerHTML='';save();render()}}
-function acctSheet(){const box=document.getElementById('sheet'),close=()=>box.innerHTML='';
-  if(who){box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet" role="dialog" aria-label="Account"><h3>Your account</h3><div class="fld"><b id="acem">${esc(who.email)}</b><div class="okline" id="acst">${syncLine()}</div></div>
+/* turn auth errors into plain words */
+function nice(m){m=String(m||'');
+  if(/invalid login credentials/i.test(m))return 'Wrong email or password.';
+  if(/email not confirmed/i.test(m))return 'Please confirm your email first. Check your inbox for the link.';
+  if(/already registered|already exists/i.test(m))return 'There is already an account with that email. Sign in instead, or reset your password.';
+  if(/rate limit|too many|security purposes/i.test(m))return 'Too many tries. Please wait a minute and try again.';
+  if(/weak|at least|should be/i.test(m)&&/password/i.test(m))return 'Choose a stronger password: at least 6 characters.';
+  if(/fetch|network|offline/i.test(m))return 'No connection. Check your internet and try again.';
+  return m}
+const eye=id=>`<button type="button" class="eye" data-for="${id}" aria-label="Show password">Show</button>`;
+function bindEyes(box){box.querySelectorAll('.eye').forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.for),show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show';b.setAttribute('aria-label',show?'Hide password':'Show password')})}
+const validEmail=e=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+function acctSheet(mode){const box=document.getElementById('sheet'),close=()=>box.innerHTML='';
+  if(who){
+    box.innerHTML=`<div class="sheetbg authpage" id="bg"><div class="sheet" role="dialog" aria-label="Account"><div class="authbrand"><span class="authlogo"></span>Progress Tracker</div><h3>Your account</h3><div class="fld"><b id="acem">${esc(who.email)}</b><div class="okline" id="acst">${syncLine()}</div></div>
       <div class="hint">Everything you do is saved online and shows the same on every phone or laptop where you sign in. Other people's accounts are kept completely separate.</div>
       <div class="acts"><button type="button" class="cancel" id="acout">Sign out</button><button type="button" class="save" id="acsync">Sync now</button></div>
+      <details class="more" id="acpw"><summary>Change password</summary>
+        <div class="fld"><label for="pw-new">New password</label><div class="pwrow"><input type="password" id="pw-new" autocomplete="new-password" placeholder="At least 6 characters">${eye('pw-new')}</div></div>
+        <div class="fld"><label for="pw-new2">Repeat new password</label><input type="password" id="pw-new2" autocomplete="new-password"></div>
+        <div class="need" id="pwmsg" role="status"></div><button type="button" class="save wide" id="pwgo">Save new password</button></details>
+      <details class="more" id="acdel"><summary>Delete account</summary>
+        <div class="hint">Deletes your account and everything saved online. Data on this device goes back to the device's own copy.</div>
+        <div class="need" id="delmsg" role="status"></div><button type="button" class="del wide" id="delgo">Delete my account</button></details>
       <button type="button" class="linkb" id="acx">Close</button></div></div>`;
-    document.getElementById('acsync').onclick=syncNow;
-    document.getElementById('acout').onclick=async()=>{try{await BE.signOut()}catch(e){}close();leaveAccount()};
-  }else{box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet" role="dialog" aria-label="Sign in"><h3>Sign in to sync</h3>
-      <div class="hint">Keep the same tasks on your phone and laptop. Each person uses their own email and only sees their own data.</div>
-      <div class="fld"><label for="ac-email">Email</label><input type="email" id="ac-email" autocomplete="username" inputmode="email"></div>
-      <div class="fld"><label for="ac-pass">Password</label><input type="password" id="ac-pass" autocomplete="current-password" placeholder="At least 6 characters"></div>
+    const $=id=>document.getElementById(id);
+    $('acsync').onclick=syncNow;
+    $('acout').onclick=async()=>{try{await BE.signOut()}catch(e){}close();leaveAccount()};
+    $('pwgo').onclick=async()=>{const a=$('pw-new').value,b2=$('pw-new2').value,m=t=>$('pwmsg').textContent=t;
+      if(a.length<6)return m('Password must be at least 6 characters.');if(a!==b2)return m('The two passwords do not match.');
+      $('pwgo').disabled=true;m('Saving…');try{await BE.updatePassword(a);m('Password changed.');$('pw-new').value=$('pw-new2').value=''}catch(e){m(nice(e.message))}$('pwgo').disabled=false};
+    $('delgo').onclick=async()=>{const d=$('delgo'),m=t=>$('delmsg').textContent=t;if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Tap again to delete for good';return}
+      d.disabled=true;m('Deleting…');try{await BE.deleteAccount();try{[SK,SK+'.tasks',SK+'.base'].forEach(k=>localStorage.removeItem(k))}catch(e){}close();leaveAccount();toast('Your account was deleted.')}catch(e){d.disabled=false;m(nice(e.message))}};
+    bindEyes(box);
+  }else{
+    mode=mode||'in';
+    const title={in:'Sign in to sync',up:'Create your account',forgot:'Reset your password'}[mode];
+    box.innerHTML=`<div class="sheetbg authpage" id="bg"><div class="sheet" role="dialog" aria-label="${title}"><div class="authbrand"><span class="authlogo"></span>Progress Tracker</div><h3>${title}</h3>
+      <div class="hint">${mode==='forgot'?'Enter your email and we will send you a link to choose a new password.':'Keep the same tasks on your phone and laptop. Each person uses their own email and only sees their own data.'}</div>
+      <div class="fld"><label for="ac-email">Email</label><input type="email" id="ac-email" autocomplete="username" inputmode="email" value="${esc(acctSheet.email||'')}"></div>
+      ${mode!=='forgot'?`<div class="fld"><label for="ac-pass">Password</label><div class="pwrow"><input type="password" id="ac-pass" autocomplete="${mode==='up'?'new-password':'current-password'}" placeholder="At least 6 characters">${eye('ac-pass')}</div></div>`:''}
+      ${mode==='up'?`<div class="fld"><label for="ac-pass2">Repeat password</label><input type="password" id="ac-pass2" autocomplete="new-password"></div>`:''}
+      ${mode==='in'?`<button type="button" class="linkb left" id="acforgot">Forgot password?</button>`:''}
       <div class="need" id="acmsg" role="status"></div>
-      <div class="acts"><button type="button" class="cancel" id="acup">Create account</button><button type="button" class="save" id="acin">Sign in</button></div>
-      <button type="button" class="linkb" id="acx">Not now</button></div></div>`;
-    const $=id=>document.getElementById(id),m=t=>$('acmsg').textContent=t;
-    const read=()=>{const e=$('ac-email').value.trim(),pw=$('ac-pass').value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){m('Enter a valid email address.');return null}if(pw.length<6){m('Password must be at least 6 characters.');return null}return [e,pw]};
-    const busy=on=>{$('acin').disabled=$('acup').disabled=on};
-    $('acin').onclick=async()=>{const v=read();if(!v)return;busy(true);m('Signing in…');try{const u=await BE.signIn(...v);close();await useAccount(u)}catch(e){busy(false);m(e.message)}};
-    $('acup').onclick=async()=>{const v=read();if(!v)return;busy(true);m('Creating your account…');try{const r1=await BE.signUp(...v);if(r1.needsConfirm){busy(false);m('Almost done: open the email we sent you to confirm, then sign in here.');return}close();await useAccount(r1.user)}catch(e){busy(false);m(e.message)}};
-    $('ac-pass').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('acin').click()}};
+      <button type="button" class="linkb left" id="acresend" hidden>Resend confirmation email</button>
+      <div class="acts">${mode==='in'?'<button type="button" class="save" id="acin">Sign in</button>':mode==='up'?'<button type="button" class="save" id="acup">Create account</button>':'<button type="button" class="save" id="acsend">Send reset link</button>'}</div>
+      <div class="swap">${mode==='in'?'New here? <button type="button" class="linkb" id="tomode" data-m="up">Create an account</button>':'<button type="button" class="linkb" id="tomode" data-m="in">Back to sign in</button>'}</div>
+      <button type="button" class="linkb" id="acx">Not now, keep using it on this device</button></div></div>`;
+    const $=id=>document.getElementById(id),m=t=>$('acmsg').textContent=t,em=()=>$('ac-email').value.trim();
+    $('ac-email').oninput=()=>acctSheet.email=$('ac-email').value;
+    const busy=on=>box.querySelectorAll('.acts button').forEach(b=>b.disabled=on);
+    const resendBtn=()=>{const rb=$('acresend');rb.hidden=false;rb.onclick=async()=>{if(!validEmail(em()))return m('Enter a valid email address.');rb.disabled=true;try{await BE.resend(em());m('Confirmation email sent again. Check your inbox and spam folder.')}catch(e){m(nice(e.message))}rb.disabled=false}};
+    $('tomode').onclick=()=>acctSheet($('tomode').dataset.m);
+    const fg=$('acforgot');if(fg)fg.onclick=()=>acctSheet('forgot');
+    if(mode==='in'){
+      $('acin').onclick=async()=>{const e=em(),pw=$('ac-pass').value;if(!validEmail(e))return m('Enter a valid email address.');if(pw.length<6)return m('Password must be at least 6 characters.');
+        busy(true);m('Signing in…');try{const u=await BE.signIn(e,pw);close();await useAccount(u)}catch(er){busy(false);m(nice(er.message));if(/not confirmed/i.test(er.message))resendBtn()}};
+      $('ac-pass').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();$('acin').click()}};
+    }else if(mode==='up'){
+      $('acup').onclick=async()=>{const e=em(),pw=$('ac-pass').value,pw2=$('ac-pass2').value;if(!validEmail(e))return m('Enter a valid email address.');if(pw.length<6)return m('Password must be at least 6 characters.');if(pw!==pw2)return m('The two passwords do not match.');
+        busy(true);m('Creating your account…');try{const r1=await BE.signUp(e,pw);if(r1.needsConfirm){busy(false);m('Almost done: we sent a confirmation link to '+e+'. Open it, then sign in here.');resendBtn();return}close();await useAccount(r1.user)}catch(er){busy(false);m(nice(er.message))}};
+    }else{
+      $('acsend').onclick=async()=>{const e=em();if(!validEmail(e))return m('Enter a valid email address.');busy(true);m('Sending…');
+        try{await BE.resetPassword(e);m('If there is an account for '+e+', a reset link is on its way. Open it on this device to choose a new password.')}catch(er){m(nice(er.message))}busy(false)};
+    }
   }
-  document.getElementById('acx').onclick=close;const bg=document.getElementById('bg');if(bg)bg.onclick=e=>{if(e.target.id==='bg')close()}}
-document.getElementById('acct').onclick=acctSheet;
+  bindEyes(box);document.getElementById('acx').onclick=close;const bg=document.getElementById('bg');if(bg&&who)bg.onclick=e=>{if(e.target.id==='bg')close()}}
+/* opened from the reset link in the email */
+function newPasswordSheet(u){const box=document.getElementById('sheet');
+  box.innerHTML=`<div class="sheetbg authpage"><div class="sheet" role="dialog" aria-label="Choose a new password"><div class="authbrand"><span class="authlogo"></span>Progress Tracker</div><h3>Choose a new password</h3><div class="hint">For ${esc(u?u.email:'your account')}.</div>
+    <div class="fld"><label for="np-1">New password</label><div class="pwrow"><input type="password" id="np-1" autocomplete="new-password" placeholder="At least 6 characters">${eye('np-1')}</div></div>
+    <div class="fld"><label for="np-2">Repeat new password</label><input type="password" id="np-2" autocomplete="new-password"></div>
+    <div class="need" id="npmsg" role="status"></div><div class="acts"><button type="button" class="save" id="npgo">Save and sign in</button></div></div></div>`;
+  const $=id=>document.getElementById(id),m=t=>$('npmsg').textContent=t;bindEyes(box);
+  $('npgo').onclick=async()=>{const a=$('np-1').value;if(a.length<6)return m('Password must be at least 6 characters.');if(a!==$('np-2').value)return m('The two passwords do not match.');
+    $('npgo').disabled=true;m('Saving…');try{await BE.updatePassword(a);box.innerHTML='';toast('Password changed. You are signed in.');if(u)await useAccount(u)}catch(e){$('npgo').disabled=false;m(nice(e.message))}}}
+function toast(t){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}
+  el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,4000)}
+document.getElementById('acct').onclick=()=>acctSheet();
 let booted=false;
 async function bootSync(){if(booted)return;
   try{BE=window.PT_BACKEND||(window.PT_CONFIG&&window.PT_CONFIG.supabaseUrl?await supabaseBackend(window.PT_CONFIG):null)}
   catch(e){BE=null;window.addEventListener('online',bootSync,{once:true});return}
   if(!BE)return;booted=true;drawAcct();
+  if(BE.onAuthEvent)BE.onAuthEvent((ev,u)=>{
+    if(ev==='PASSWORD_RECOVERY'){history.replaceState(null,'',location.pathname);newPasswordSheet(u)}
+    else if(ev==='SIGNED_IN'&&u&&(!who||who.id!==u.id)&&/type=signup|access_token/.test(location.hash)){history.replaceState(null,'',location.pathname);toast('Email confirmed. You are signed in.');useAccount(u)}});
   let u=null;try{u=await BE.session()}catch(e){}
   if(u&&(!who||who.id!==u.id))await useAccount(u);else if(u)syncNow();else if(who)leaveAccount();
   window.addEventListener('online',syncNow);

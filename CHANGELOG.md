@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 — unreleased (in review)
+- Full-page sign-in screens (sign in, create account, reset password, your account) instead of a panel over the app.
+- Forgot password: email reset link, then a "Choose a new password" screen when the link is opened.
+- Change password and delete account (two taps) while signed in; delete needs the new `delete_my_account` function in `supabase/schema.sql`.
+- Create account asks for the password twice; show and hide password; resend the confirmation email; signed in automatically after confirming.
+- Plain-language error messages (wrong email or password, email not confirmed, already registered, too many tries, no connection).
+- New `account.spec.ts`.
+
 ## 1.1.0 — 2026-12-06
 - Accounts and sync switched on for the hosted build (Supabase project connected through config.json).
 - Tests now build their own sync-off copy in dist-test/, so `dist/` stays ready to deploy.

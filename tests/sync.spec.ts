@@ -12,8 +12,10 @@ async function device(ctx: BrowserContext, cloud: FakeCloud) {
 }
 async function signUp(page: Page, email: string, pw = 'secret123') {
   await page.locator('#acct').click();
+  await page.locator('#tomode').click();
   await page.locator('#ac-email').fill(email);
   await page.locator('#ac-pass').fill(pw);
+  await page.locator('#ac-pass2').fill(pw);
   await page.locator('#acup').click();
 }
 async function signIn(page: Page, email: string, pw = 'secret123') {
@@ -48,7 +50,7 @@ test.describe('Accounts and sync', () => {
     await expect(page.locator('#acmsg')).toHaveText('Password must be at least 6 characters.');
     await page.locator('#ac-pass').fill('wrongpass');
     await page.locator('#acin').click();
-    await expect(page.locator('#acmsg')).toHaveText('Invalid login credentials');
+    await expect(page.locator('#acmsg')).toHaveText('Wrong email or password.');
     await ctx.close();
   });
 

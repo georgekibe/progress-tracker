@@ -67,6 +67,7 @@ All tests run on a fixed clock (Saturday 5 Dec 2026, 12:00 Africa/Nairobi), so e
 | `breakdowns.spec.ts` | Month by month (year), week by week (month), day by day (week), per-task month by month; rows match the views and open them |
 | `sync.spec.ts` | Hidden without a backend, form validation, empty new account, bring device data, phone and laptop in step, two people separate, shared device sign out and in, stays signed in, offline then catch up, newer online copy wins |
 | `offline.spec.ts` | Opens and works with no internet (service worker), manifest and icons, waiting changes upload when back online or on a tap, offline edits on two devices merged (ticks, unticks, new tasks), one-sided changes taken as is |
+| `account.spec.ts` | Screen switching, password match, already registered, show and hide, forgot password, reset link → new password, change password, unconfirmed email + resend, confirm link signs in, delete account |
 | `layout.spec.ts` | No sideways scroll at 360px in light and dark, dark background, sheet buttons stay on screen |
 
 ## Making a change
