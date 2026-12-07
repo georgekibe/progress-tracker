@@ -1,7 +1,17 @@
 # Changelog
 
-## 1.3.1 — unreleased (bundled, not pushed yet)
-- Show / Hide password reworked: the button sits inside the password box, one tap reveals every password box on the screen (including "Repeat password"), and the keyboard and cursor stay where they were.
+## 1.4.0 — in review (branch release/1.4.0)
+- **Repeating schedules**: repeat a task every day, every week, every 2 weeks, every month or every year. Set how many times (e.g. Workout 2 times a week), optional set days (Mon and Thu), a From and optional To date, and optional months (e.g. only Jan and Feb). Flexible "any day" goals count toward the week; monthly ones toward the month; yearly ones toward the year.
+- **Manage tasks**: each task's page lists its schedules with Edit and Delete, "+ Add a schedule", rename applies everywhere (including scheduled weeks), and "Delete this task" (stops schedules, removes it from this week on, keeps past history).
+- **Remove from this day**: take a task off one specific day, for one-week plans and for schedules (only that date is skipped).
+- **Changing one week only**: editing a scheduled task in the Week tab (days, count, remove) changes that week only; the schedule and other weeks stay the same.
+- **Done vs not done chart** on Day, Week, Month and Year: Done, Not done and Still to do, as a donut with counts.
+- **Day view sections**: Planned for today, Any day this week, This month, This year, Did something extra?
+- **Plan across months** can be limited to a date range (From / To).
+- **Show / Hide password** reworked: inside the password box, reveals every password box on the screen (incl. Repeat password), keeps the keyboard and cursor in place.
+- Tall panels (like Repeat a task) now scroll on small phones, so the top and the buttons can always be reached.
+- Schedules are included in sync (merged item by item), backups, restore and the CSV.
+- New tests: `schedules.spec.ts` (22), plus updated account tests. See TESTS.md.
 
 ## 1.3.0 — 2026-12-06
 - The app version is shown at the bottom of the app (taken from package.json at build time).

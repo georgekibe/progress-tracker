@@ -11,6 +11,9 @@ It's one HTML page with no build framework. Data is always saved on the device f
 | Area | Behaviour |
 |---|---|
 | **Tasks** | A lifetime list of tasks. Tasks are never deleted, and names are unique regardless of capital letters. Search is filtered and ranked by how often each task has been used. |
+| **Repeating schedules** | Every day / week / 2 weeks / month / year, with times per period, optional set days, From/To dates and a months filter. Flexible goals count toward the week, monthly ones toward the month, yearly ones toward the year. A week can be changed on its own without touching the schedule. |
+| **Manage tasks** | Task page: rename everywhere, schedules (add, edit, delete), delete task (keeps history). Remove a task from one specific day. |
+| **Charts** | Done / Not done / Still to do donut on Day, Week, Month and Year. |
 | **Week plan** | Each week has its own plan. A task gets a count per week (1–7) and is assigned to specific days. You can copy last week's plan forward. |
 | **Scoring** | Done ÷ planned. Four planned days with three done gives 75% for that task. A done day that wasn't planned still counts, up to the weekly count. |
 | **Day** | Tick planned tasks. "Did something extra?" logs any task as a bonus that doesn't change the percentage. Future days can't be ticked. |
@@ -71,6 +74,7 @@ All tests run on a fixed clock (Saturday 5 Dec 2026, 12:00 Africa/Nairobi), so e
 | `sync.spec.ts` | Hidden without a backend, form validation, empty new account, bring device data, phone and laptop in step, two people separate, shared device sign out and in, stays signed in, offline then catch up, newer online copy wins |
 | `offline.spec.ts` | Opens and works with no internet (service worker), manifest and icons, waiting changes upload when back online or on a tap, offline edits on two devices merged (ticks, unticks, new tasks), one-sided changes taken as is |
 | `account.spec.ts` | Screen switching, password match, already registered, show and hide, forgot password, reset link → new password, change password, unconfirmed email + resend, confirm link signs in, delete account |
+| `schedules.spec.ts` | Schedules (any-day weekly, set days with end date, daily range, every 2 weeks, monthly, yearly, months filter), one-week changes, remove from week/day, manage tasks (edit/delete schedules, rename, delete task), charts, plan-across-months date range, schedules in backups |
 | `layout.spec.ts` | No sideways scroll at 360px in light and dark, dark background, sheet buttons stay on screen |
 
 ## Making a change

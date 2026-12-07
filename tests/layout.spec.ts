@@ -28,6 +28,21 @@ test('sheets fit on a small phone and keep their buttons on screen', async ({ pa
   await tab(page, 'Month');
   await page.locator('#mplan').click();
   await page.locator('#m-q').fill('Run'); await page.locator('#mnew').click();
+  await page.locator('#msave').scrollIntoViewIfNeeded();
   const box = await page.locator('#msave').boundingBox();
   expect(box!.y + box!.height).toBeLessThanOrEqual(740);
+});
+
+test('tall panels scroll so their top and buttons can be reached on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await openApp(page);
+  await tab(page, 'Week');
+  await page.locator('#wsched').click();
+  const sheet = page.locator('.sheet');
+  expect(await sheet.evaluate(e => e.scrollHeight > e.clientHeight)).toBe(true);
+  const top = await page.locator('#s-q').boundingBox();
+  expect(top!.y).toBeGreaterThanOrEqual(0);
+  await page.locator('#ssave').scrollIntoViewIfNeeded();
+  const b = await page.locator('#ssave').boundingBox();
+  expect(b!.y + b!.height).toBeLessThanOrEqual(667);
 });

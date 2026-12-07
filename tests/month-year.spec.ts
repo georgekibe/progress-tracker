@@ -25,7 +25,7 @@ test.describe('Month view and planning across months', () => {
   test('sheet order: task, year, months, then days of the week', async ({ page }) => {
     await page.locator('#mplan').click();
     const order = await page.locator('.sheet .fld .lb, .sheet .fld label').allTextContents();
-    expect(order.map(t => t.split('?')[0].trim())).toEqual(['Task', 'Which year', 'Which months', 'On which days of the week']);
+    expect(order.map(t => t.split('?')[0].trim())).toEqual(['Task', 'Which year', 'Which months', 'On which days of the week', 'Only between these dates optional', 'From', 'To']);
   });
 
   test('years 2026–2030 are offered and past months are disabled', async ({ page }) => {

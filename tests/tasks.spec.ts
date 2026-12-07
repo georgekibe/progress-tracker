@@ -21,7 +21,7 @@ test.describe('Tasks tab and task details', () => {
     await page.locator('.trow', { hasText: 'Gym workout' }).click();
     await expect(page.locator('#tname')).toHaveValue('Gym workout');
     await expect(page.locator('.stats div')).toHaveCount(4);
-    await expect(page.locator('#main h2').first()).toContainText('Week of 30 Nov – 6 Dec');
+    await expect(page.locator('#main h2', { hasText: 'Week of' })).toContainText('Week of 30 Nov – 6 Dec');
     await expect(page.locator('.hrow').first()).toBeVisible();
   });
 
@@ -43,7 +43,7 @@ test.describe('Tasks tab and task details', () => {
     await expect(page.locator('#tsaved')).toHaveText('That name is already used.');
     await expect(n).toHaveValue('Call family');
     await n.fill('Call mum'); await n.press('Enter');
-    await expect(page.locator('#tsaved')).toHaveText('Renamed');
+    await expect(page.locator('#tsaved')).toHaveText('Renamed everywhere');
     const s = await state(page);
     expect(s.tasks.some(t => t.name === 'Call mum')).toBe(true);
     expect(s.weeks['2026-11-30'].some(g => g.name === 'Call mum')).toBe(true);
