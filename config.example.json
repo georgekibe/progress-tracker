@@ -1,4 +1,5 @@
 {
   "supabaseUrl": "https://YOUR-PROJECT-REF.supabase.co",
-  "supabaseAnonKey": "YOUR-ANON-OR-PUBLISHABLE-KEY"
+  "supabaseAnonKey": "YOUR-ANON-OR-PUBLISHABLE-KEY",
+  "vapidPublicKey": "OPTIONAL: public key from `npx web-push generate-vapid-keys`, for phone notifications"
 }

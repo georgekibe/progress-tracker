@@ -11,6 +11,7 @@ export class FakeCloud {
   offline = false;
   pushes = 0;
   resets: string[] = [];
+  subs = new Map<string, any>();
   resends: string[] = [];
   /** an email that exists but is not confirmed yet */
   unconfirmed = new Set<string>();
@@ -31,6 +32,8 @@ export class FakeCloud {
       }
       if (op === 'pull') return { row: this.rows.has(a.uid) ? { data: JSON.parse(JSON.stringify(this.rows.get(a.uid))) } : null };
       if (op === 'push') { this.rows.set(a.uid, a.data); this.pushes++; return {}; }
+      if (op === 'savesub') { this.subs.set(a.sub.endpoint, { uid: a.uid, sub: a.sub }); return {}; }
+      if (op === 'delsub') { this.subs.delete(a.endpoint); return {}; }
       if (op === 'reset') { this.resets.push(a.email); return {}; }
       if (op === 'resend') { this.resends.push(a.email); return {}; }
       if (op === 'setpw') { for (const [, u] of this.users) if (u.id === a.uid) u.pw = a.pw; return {}; }
@@ -48,6 +51,8 @@ export class FakeCloud {
         pull: async () => (await call('pull', { uid: me().id })).row,
         push: async (data: any) => { await call('push', { uid: me().id, data }); },
         resetPassword: async (email: string) => { await call('reset', { email }); },
+        savePushSub: async (sub: any) => { await call('savesub', { uid: me().id, sub }); },
+        deletePushSub: async (endpoint: string) => { await call('delsub', { endpoint }); },
         resend: async (email: string) => { await call('resend', { email }); },
         updatePassword: async (pw: string) => { await call('setpw', { uid: me().id, pw }); },
         deleteAccount: async () => { await call('delete', { uid: me().id }); localStorage.removeItem('fake.session'); },

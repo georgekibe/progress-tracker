@@ -9,9 +9,11 @@
 - **Day view sections**: Planned for today, Any day this week, This month, This year, Did something extra?
 - **Plan across months** can be limited to a date range (From / To).
 - **Show / Hide password** reworked: inside the password box, reveals every password box on the screen (incl. Repeat password), keeps the keyboard and cursor in place.
+- **Reminders** (Settings, top right): *Unfinished tasks* at 22:00 and *Plan tomorrow* at 20:00 by default, each with its own on/off and time. In the app they show as banners with *Open today* / *Plan tomorrow* and *Dismiss*.
+- **Phone notifications**: turn on per phone in Settings (needs sign-in). A Supabase job (`supabase/functions/send-reminders`) checks every 15 minutes and sends them even when the app is closed; tapping one opens today or tomorrow's plan. Setup in NOTIFICATIONS.md.
 - Tall panels (like Repeat a task) now scroll on small phones, so the top and the buttons can always be reached.
 - Schedules are included in sync (merged item by item), backups, restore and the CSV.
-- New tests: `schedules.spec.ts` (22), plus updated account tests. See TESTS.md.
+- New tests: `schedules.spec.ts` (22), `reminders.spec.ts` (16), `server-reminders.spec.ts` (11), plus updated account and layout tests. See TESTS.md.
 
 ## 1.3.0 — 2026-12-06
 - The app version is shown at the bottom of the app (taken from package.json at build time).

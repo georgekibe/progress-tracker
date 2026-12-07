@@ -13,6 +13,7 @@ It's one HTML page with no build framework. Data is always saved on the device f
 | **Tasks** | A lifetime list of tasks. Tasks are never deleted, and names are unique regardless of capital letters. Search is filtered and ranked by how often each task has been used. |
 | **Repeating schedules** | Every day / week / 2 weeks / month / year, with times per period, optional set days, From/To dates and a months filter. Flexible goals count toward the week, monthly ones toward the month, yearly ones toward the year. A week can be changed on its own without touching the schedule. |
 | **Manage tasks** | Task page: rename everywhere, schedules (add, edit, delete), delete task (keeps history). Remove a task from one specific day. |
+| **Reminders** | Settings: unfinished tasks (22:00) and plan tomorrow (20:00), each on/off with its own time. Banners in the app; phone notifications through a Supabase job. See NOTIFICATIONS.md. |
 | **Charts** | Done / Not done / Still to do donut on Day, Week, Month and Year. |
 | **Week plan** | Each week has its own plan. A task gets a count per week (1–7) and is assigned to specific days. You can copy last week's plan forward. |
 | **Scoring** | Done ÷ planned. Four planned days with three done gives 75% for that task. A done day that wasn't planned still counts, up to the weekly count. |
@@ -34,7 +35,8 @@ src/shell-head.html   <head> for the phone version: home-screen name, icon, them
 scripts/build.mjs     Builds dist/: index.html (shell-head + config.json if present + app), sw.js, manifest, icons.
 src/sw.js             Service worker template (offline start).
 src/icons/            Home-screen icons.
-supabase/schema.sql   One-time database setup for accounts and sync.
+supabase/schema.sql   One-time database setup for accounts, sync and phone notifications.
+supabase/functions/send-reminders/  plan.js (shared reminder logic) + handler.ts → index.ts (generated, paste into Supabase).
 config.example.json   Copy to config.json and fill in your Supabase URL and key.
 scripts/serve.mjs     Static server on http://localhost:4173 (used by the tests).
 dist/                 The folder to upload to Netlify. Generated, don't edit by hand.
@@ -75,6 +77,8 @@ All tests run on a fixed clock (Saturday 5 Dec 2026, 12:00 Africa/Nairobi), so e
 | `offline.spec.ts` | Opens and works with no internet (service worker), manifest and icons, waiting changes upload when back online or on a tap, offline edits on two devices merged (ticks, unticks, new tasks), one-sided changes taken as is |
 | `account.spec.ts` | Screen switching, password match, already registered, show and hide, forgot password, reset link → new password, change password, unconfirmed email + resend, confirm link signs in, delete account |
 | `schedules.spec.ts` | Schedules (any-day weekly, set days with end date, daily range, every 2 weeks, monthly, yearly, months filter), one-week changes, remove from week/day, manage tasks (edit/delete schedules, rename, delete task), charts, plan-across-months date range, schedules in backups |
+| `reminders.spec.ts` | Settings defaults and saving, unfinished-tasks and plan-tomorrow banners (times, dismiss, off, schedules), links from notifications, phone notification switch |
+| `server-reminders.spec.ts` | Server reminder logic (planned tasks, timing window, summaries, time zones), app and server agree, service worker push and tap, generated function |
 | `layout.spec.ts` | No sideways scroll at 360px in light and dark, dark background, sheet buttons stay on screen |
 
 ## Making a change

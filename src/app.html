@@ -57,6 +57,15 @@ h1{font:700 clamp(34px,8vw,46px)/1 Outfit,sans-serif;letter-spacing:-.03em;margi
 .cl span{display:flex;align-items:center;gap:8px}.cl span b{margin-left:auto;font-variant-numeric:tabular-nums}
 .cl i{width:12px;height:12px;border-radius:4px;flex:none}.k-done{background:var(--done)}.k-miss{background:var(--hot)}.k-todo{background:color-mix(in srgb,var(--mute) 45%,transparent)}
 
+.topbtns{display:flex;gap:8px;align-items:center;flex:none}
+.gear{border:1.5px solid var(--line);background:var(--soft);border-radius:99px;padding:8px 14px;font-weight:600;font-size:14px}
+#banners{display:grid;gap:8px;margin-bottom:12px}#banners:empty{display:none}
+.banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:color-mix(in srgb,var(--hot) 16%,var(--bg));border:1.5px solid var(--hot);border-radius:16px;padding:12px 14px}
+.banner b{display:block;font:600 16px Outfit,sans-serif}.banner span{font-size:14px;color:var(--mute)}
+.bact{display:flex;gap:8px}.bgo{border:0;background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 12px;font-weight:600;font-size:14px}.bx{border:0;background:none;color:var(--mute);font-weight:600;font-size:14px;padding:9px 6px}
+.sw{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px}
+.sw input[type=checkbox]{width:22px;height:22px;accent-color:var(--hot)}.sw span{display:grid;gap:2px}.sw small{font-weight:400;color:var(--mute);font-size:13px}
+.sw input[type=time]{font:16px Inter,sans-serif;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
 .okline{font-size:14px;color:var(--mute)}
 .subt{display:inline-flex;align-items:center;gap:8px;font:600 18px/1.1 Outfit,sans-serif;margin:0;color:var(--ink)}
 .subt::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--hot)}
@@ -223,11 +232,12 @@ mark{background:color-mix(in srgb,var(--lime) 70%,transparent);color:inherit;bor
 
 <div class="wrap">
   <header>
-    <div class="toprow"><div class="brand"><h1>Progress Tracker</h1><p class="subt" id="subt">Daily Wins</p></div><button class="acct" id="acct" hidden aria-label="Account"></button></div>
+    <div class="toprow"><div class="brand"><h1>Progress Tracker</h1><p class="subt" id="subt">Daily Wins</p></div><div class="topbtns"><button class="gear" id="gear" aria-label="Settings">Settings</button><button class="acct" id="acct" hidden aria-label="Account"></button></div></div>
     <div class="tabs" role="group" aria-label="View">
       <button data-v="day">Day</button><button data-v="week">Week</button><button data-v="month">Month</button><button data-v="year">Year</button><button data-v="tasks">Tasks</button>
     </div>
   </header>
+  <div id="banners"></div>
   <div class="grid">
     <section class="hero">
       <div class="nav"><button id="prev" aria-label="Previous">‹</button><b id="ptitle"></b><button id="next" aria-label="Next">›</button></div>
@@ -269,7 +279,7 @@ const blank=()=>({weeks:{},done:{},tasks:[],rules:[],sample:false,v2:1});
 function save(bump=true){if(bump)state.updatedAt=Math.max(Date.now(),(state.updatedAt||0)+1);
   try{localStorage.setItem(SK,JSON.stringify(state));if(!state.sample)localStorage.setItem(SK+'.tasks',JSON.stringify(state.tasks))}catch(e){}
   if(bump)schedulePush()}
-function normalize(d){const x={weeks:d.weeks||{},done:d.done||{},tasks:d.tasks||[],rules:d.rules||[],sample:!!d.sample,v2:d.v2||0,updatedAt:d.updatedAt||0};return x}
+function normalize(d){const x={weeks:d.weeks||{},done:d.done||{},tasks:d.tasks||[],rules:d.rules||[],settings:d.settings||{},sample:!!d.sample,v2:d.v2||0,updatedAt:d.updatedAt||0};return x}
 
 function seed(){
   const goals=[
@@ -626,7 +636,7 @@ function render(){
       return {label:MFULL[i],sub:m1.total?`${m1.got} of ${m1.total} done${m1.planned>m1.total?` · ${m1.planned-m1.total} still to come`:''}`:m1.planned?`${m1.planned} planned, upcoming`:'Nothing planned',got:m1.got,total:m1.total,fut,cur:y===t.getFullYear()&&i===t.getMonth(),go:()=>{cur=new Date(y,i,1,12);view='month'}}}))+
       totals({goals:Object.values(by).filter(g=>g.total)},'Planned days so far this year');
   }
-  bindBrk();
+  bindBrk();checkReminders();
   document.getElementById('today').hidden=isNow;
   const a=document.getElementById('addg');if(a)a.onclick=()=>addSheet(mon(cur));
   document.getElementById('foot').innerHTML=(state.sample?`<div>You're looking at example data so you can see how it works. <button id="clr">Remove examples and start fresh</button></div>`:'')+
@@ -651,7 +661,7 @@ function csv(){
   if(ks.length)for(let d=parse(ks[0]);d<=t;d=add(d,1)){const m=mon(d);goalsFor(m).filter(g=>g.target).forEach(g=>rows.push([key(d),DN[wd(d)],key(m),g.name,g.target,g.days.includes(wd(d))?'yes':'no',isDone(d,g.id)?'yes':'no']))}
   return rows.map(r=>r.map(v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v).join(',')).join('\n');
 }
-function backup(){return JSON.stringify({app:'progress-tracker',version:2,exported:new Date().toISOString(),data:{weeks:state.weeks,done:state.done,tasks:state.tasks,rules:state.rules||[]}})}
+function backup(){return JSON.stringify({app:'progress-tracker',version:2,exported:new Date().toISOString(),data:{weeks:state.weeks,done:state.done,tasks:state.tasks,rules:state.rules||[],settings:state.settings||{}}})}
 function fileOut(txt,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function wipe(){state=blank();try{localStorage.removeItem(SK+'.tasks')}catch(e){}save();cur=today();render()}
 function showText(txt){const box=document.getElementById('sheet');
@@ -664,7 +674,7 @@ function splitCSV(txt){const rows=[];let row=[],f='',q=false;for(let i=0;i<txt.l
 /* turn pasted text (a backup, or the CSV export) into data */
 function readImport(txt){txt=txt.trim().replace(/^﻿/,'');if(!txt)throw new Error('Nothing to import yet.');
   if(txt[0]==='{'){let o;try{o=JSON.parse(txt)}catch(e){throw new Error('That backup text is incomplete or damaged. Copy it again in full.')}
-    const d=o.data||o;if(!d.weeks||!d.done)throw new Error('That is not a Progress Tracker backup.');return {weeks:d.weeks,done:d.done,tasks:d.tasks||[],rules:d.rules||[],kind:'backup'}}
+    const d=o.data||o;if(!d.weeks||!d.done)throw new Error('That is not a Progress Tracker backup.');return {weeks:d.weeks,done:d.done,tasks:d.tasks||[],rules:d.rules||[],settings:d.settings||{},kind:'backup'}}
   const rows=splitCSV(txt),h=rows.shift()||[];const ix=n=>h.indexOf(n);
   if(ix('date')<0||ix('goal')<0||ix('week_start')<0)throw new Error('That text is not a backup or a Progress Tracker CSV.');
   const out={weeks:{},done:{},tasks:[],rules:[],kind:'csv'},byName={};
@@ -689,7 +699,7 @@ function importSheet(){const box=document.getElementById('sheet');let parsed=nul
   $('ifile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('itxt').value=rd.result;check()};rd.readAsText(f)};
   $('icx').onclick=close;$('bg').onclick=e=>{if(e.target.id==='bg')close()};
   $('igo').onclick=()=>{if(!parsed)return;const g=$('igo');if(!g.dataset.sure){g.dataset.sure=1;g.textContent='Tap again to replace';return}
-    state={weeks:parsed.weeks,done:parsed.done,tasks:parsed.tasks,rules:parsed.rules||[],sample:false,v2:1};save();close();cur=today();render();
+    state={weeks:parsed.weeks,done:parsed.done,tasks:parsed.tasks,rules:parsed.rules||[],settings:parsed.settings||state.settings||{},sample:false,v2:1};save();close();cur=today();render();
     document.getElementById('expmsg').textContent='Restored from your backup.'};
 }
 function download(){
@@ -905,11 +915,13 @@ async function supabaseBackend(c){
     async updatePassword(password){const {error}=await sb.auth.updateUser({password});if(error)fail(error)},
     async resend(email){const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:location.origin+location.pathname}});if(error)fail(error)},
     async deleteAccount(){const {error}=await sb.rpc('delete_my_account');if(error)fail(error);await sb.auth.signOut()},
+    async savePushSub(sub){const u=await me();if(!u)throw new Error('Sign in first');const {error}=await sb.from('push_subs').upsert({endpoint:sub.endpoint,user_id:u.id,sub});if(error)fail(error)},
+    async deletePushSub(endpoint){const {error}=await sb.from('push_subs').delete().eq('endpoint',endpoint);if(error)fail(error)},
     onAuthEvent(cb){sb.auth.onAuthStateChange((ev,ses)=>cb(ev,ses&&ses.user?{id:ses.user.id,email:ses.user.email}:null))},
     async pull(){const u=await me();if(!u)throw new Error('Signed out');const {data,error}=await sb.from('trackers').select('data').eq('user_id',u.id).maybeSingle();if(error)fail(error);return data?{data:data.data}:null},
     async push(d){const u=await me();if(!u)throw new Error('Signed out');const {error}=await sb.from('trackers').upsert({user_id:u.id,data:d,updated_at:new Date().toISOString()});if(error)fail(error)}
   }}
-const hasData=x=>!!x&&!x.sample&&(x.tasks.length||Object.keys(x.done).length||(x.rules||[]).length);
+const hasData=x=>!!x&&!x.sample&&(x.tasks.length||Object.keys(x.done).length||(x.rules||[]).length||Object.keys(x.settings||{}).length);
 /* the copy both sides agreed on at the last sync; used to merge when both changed */
 const getBase=()=>{try{return JSON.parse(localStorage.getItem(SK+'.base'))}catch(e){return null}};
 const setBase=x=>{try{localStorage.setItem(SK+'.base',JSON.stringify(x))}catch(e){}};
@@ -921,6 +933,7 @@ function merge3(B,L,R){
   const M={weeks:{},done:{},tasks:[],rules:[],sample:false,v2:1};
   const tid=new Set([...L.tasks,...R.tasks].map(t=>t.id));
   tid.forEach(id=>{const f=a=>a.find(t=>t.id===id);const t=pick(f(B.tasks),f(L.tasks),f(R.tasks))||f(L.tasks)||f(R.tasks);M.tasks.push(t)});
+  M.settings=pick(B.settings,L.settings,R.settings)||L.settings||R.settings||{};
   const Br=B.rules||[],Lr=L.rules||[],Rr=R.rules||[];
   new Set([...Lr,...Rr].map(x=>x.id)).forEach(id=>{const f=a=>a.find(x=>x.id===id);const x=pick(f(Br),f(Lr),f(Rr))||f(Lr)||f(Rr);M.rules.push(x)});
   new Set([...Object.keys(L.weeks),...Object.keys(R.weeks),...Object.keys(B.weeks)]).forEach(k=>{const b=B.weeks[k]||[],l=L.weeks[k]||[],r=R.weeks[k]||[];
@@ -1067,7 +1080,75 @@ async function bootSync(){if(booted)return;
   let lastTap=0;document.addEventListener('click',()=>{if(navigator.onLine===false)return;const n=Date.now();if(pending()||n-lastTap>15000){lastTap=n;schedulePush()}},true);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow()});
   setInterval(()=>{if(document.visibilityState!=='hidden')syncNow()},60000)}
+/* ---------- reminders (in the app) and phone notifications ---------- */
+const RDEF={dayEnd:{on:true,time:'22:00'},planTomorrow:{on:true,time:'20:00'}};
+function rset(){const r=(state.settings&&state.settings.reminders)||{};return {dayEnd:{...RDEF.dayEnd,...(r.dayEnd||{})},planTomorrow:{...RDEF.planTomorrow,...(r.planTomorrow||{})}}}
+function setR(kind,patch){state.settings=state.settings||{};const r=rset();r[kind]={...r[kind],...patch};state.settings.reminders=r;
+  try{state.settings.tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}save();checkReminders()}
+const plannedOn=d=>goalsFor(mon(d)).filter(g=>g.target&&g.days.includes(wd(d)));
+const hm=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const nowMins=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const dkey=()=>KEY+'.dismissed';
+const dismissed=()=>{try{return JSON.parse(localStorage.getItem(dkey()))||{}}catch(e){return {}}};
+function dismiss(id){const d=dismissed();d[id]=1;try{localStorage.setItem(dkey(),JSON.stringify(d))}catch(e){}checkReminders()}
+function dueNow(){const t=today(),r=rset(),out=[],m=nowMins(),tk=key(t);
+  if(r.dayEnd.on&&m>=hm(r.dayEnd.time)){const left=plannedOn(t).filter(g=>!isDone(t,g.id));
+    if(left.length)out.push({id:tk+':dayEnd',kind:'dayEnd',title:`${left.length} task${left.length===1?'':'s'} not done today`,body:'Still to do: '+(left.length<=3?left.map(g=>g.name).join(', '):left.slice(0,3).map(g=>g.name).join(', ')+` and ${left.length-3} more`)+'.',act:'Open today'})}
+  if(r.planTomorrow.on&&m>=hm(r.planTomorrow.time)){const tm=add(t,1);if(!plannedOn(tm).length)out.push({id:tk+':planTomorrow',kind:'planTomorrow',title:'Nothing planned for tomorrow',body:'Add at least one task for tomorrow.',act:'Plan tomorrow'})}
+  const d=dismissed();return out.filter(x=>!d[x.id])}
+function openReminder(kind){if(kind==='planTomorrow'){view='day';taskId=null;cur=add(today(),1);render();addSheet(mon(cur))}else{view='day';taskId=null;cur=today();render()}window.scrollTo(0,0)}
+function checkReminders(){const box=document.getElementById('banners');if(!box)return;const due=dueNow();
+  box.innerHTML=due.map(x=>`<div class="banner" data-k="${x.kind}" role="status"><div><b>${esc(x.title)}</b><span>${esc(x.body)}</span></div><div class="bact"><button type="button" class="bgo" data-k="${x.kind}">${x.act}</button><button type="button" class="bx" data-id="${x.id}" aria-label="Dismiss">Dismiss</button></div></div>`).join('');
+  box.querySelectorAll('.bgo').forEach(b=>b.onclick=()=>openReminder(b.dataset.k));
+  box.querySelectorAll('.bx').forEach(b=>b.onclick=()=>dismiss(b.dataset.id));
+  /* while the app is open in the background, also show it as a notification once */
+  try{if(due.length&&document.hidden&&window.Notification&&Notification.permission==='granted'){const sent=JSON.parse(localStorage.getItem(KEY+'.notified')||'{}');
+    due.filter(x=>!sent[x.id]).forEach(x=>{sent[x.id]=1;navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().then(rg=>rg?rg.showNotification(x.title,{body:x.body,tag:x.kind,data:{url:x.kind==='planTomorrow'?'./#plan-tomorrow':'./#today'}}):new Notification(x.title,{body:x.body})):new Notification(x.title,{body:x.body})});
+    localStorage.setItem(KEY+'.notified',JSON.stringify(sent))}}catch(e){}}
+/* phone notifications */
+const pushSupported=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const vapid=()=>(window.PT_CONFIG&&window.PT_CONFIG.vapidPublicKey)||'';
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
+async function pushState(){if(!pushSupported())return 'unsupported';if(!BE||!BE.savePushSub)return 'nobackend';if(!vapid())return 'nokey';if(!who)return 'signedout';
+  if(Notification.permission==='denied')return 'denied';try{const rg=await navigator.serviceWorker.getRegistration();const s0=rg&&await rg.pushManager.getSubscription();return s0?'on':'off'}catch(e){return 'off'}}
+async function pushOn(){const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error(perm==='denied'?'Notifications are blocked. Allow them for this app in your phone settings.':'Notifications were not allowed.');
+  const rg=await navigator.serviceWorker.ready;const sub=await rg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(vapid())});
+  setR('dayEnd',{});await BE.savePushSub(sub.toJSON?sub.toJSON():sub)}
+async function pushOff(){const rg=await navigator.serviceWorker.getRegistration();const s0=rg&&await rg.pushManager.getSubscription();if(s0){try{await BE.deletePushSub(s0.endpoint)}catch(e){}await s0.unsubscribe()}}
+async function testNotice(){const rg=await navigator.serviceWorker.getRegistration();const o={body:'This is how reminders will look.',tag:'test'};if(rg)await rg.showNotification('Progress Tracker',o);else new Notification('Progress Tracker',o)}
+function settingsSheet(){const box=document.getElementById('sheet'),r=rset(),close=()=>box.innerHTML='';
+  box.innerHTML=`<div class="sheetbg authpage" id="bg"><div class="sheet" role="dialog" aria-label="Settings"><div class="authbrand"><span class="authlogo"></span>Progress Tracker</div><h3>Settings</h3>
+    <div class="fld"><span class="lb">Reminders</span>
+      <label class="sw"><input type="checkbox" id="st-dayend" ${r.dayEnd.on?'checked':''}><span><b>Unfinished tasks</b><small>At this time, remind me about tasks planned for today that aren't done.</small></span><input type="time" id="st-dayend-t" value="${r.dayEnd.time}" aria-label="Unfinished tasks reminder time"></label>
+      <label class="sw"><input type="checkbox" id="st-plan" ${r.planTomorrow.on?'checked':''}><span><b>Plan tomorrow</b><small>At this time, remind me if nothing is planned for tomorrow.</small></span><input type="time" id="st-plan-t" value="${r.planTomorrow.time}" aria-label="Plan tomorrow reminder time"></label>
+      <div class="hint">In the app, reminders show at the top when the time has passed. Times follow this phone's clock.</div></div>
+    <div class="fld"><span class="lb">Phone notifications</span><div class="okline" id="st-pstate">Checking…</div>
+      <div class="acts"><button type="button" class="save" id="st-push" hidden>Turn on phone notifications</button><button type="button" class="cancel" id="st-test" hidden>Send a test</button></div><div class="need" id="st-pmsg" role="status"></div></div>
+    <div class="ver">Progress Tracker${window.PT_VERSION?' v'+esc(window.PT_VERSION):''}</div>
+    <button type="button" class="linkb" id="st-x">Close</button></div></div>`;
+  const $=id=>document.getElementById(id);
+  $('st-dayend').onchange=e=>setR('dayEnd',{on:e.target.checked});$('st-dayend-t').onchange=e=>e.target.value&&setR('dayEnd',{time:e.target.value});
+  $('st-plan').onchange=e=>setR('planTomorrow',{on:e.target.checked});$('st-plan-t').onchange=e=>e.target.value&&setR('planTomorrow',{time:e.target.value});
+  const draw=async()=>{const st=await pushState(),b=$('st-push'),t=$('st-test'),m={
+      unsupported:'Not available here. On iPhone: open the app from your Home Screen (iOS 16.4 or later).',
+      nobackend:'Needs accounts and sync, which are not switched on in this copy of the app.',
+      nokey:'Not set up on the server yet (see the setup guide).',
+      signedout:'Sign in to sync first, so reminders can be sent when the app is closed.',
+      denied:'Blocked for this app. Allow notifications for it in your phone settings, then come back.',
+      off:'Off on this phone.',on:'On for this phone. Reminders arrive even when the app is closed.'}[st];
+    $('st-pstate').textContent=m;b.hidden=!(st==='off'||st==='on');b.textContent=st==='on'?'Turn off on this phone':'Turn on phone notifications';b.className=st==='on'?'cancel':'save';
+    t.hidden=st!=='on';b.dataset.st=st};
+  $('st-push').onclick=async()=>{const b=$('st-push'),m=$('st-pmsg');b.disabled=true;m.textContent='';try{if(b.dataset.st==='on'){await pushOff();m.textContent='Turned off.'}else{await pushOn();m.textContent='Turned on.'}}catch(e){m.textContent=e.message}b.disabled=false;draw()};
+  $('st-test').onclick=async()=>{try{await testNotice();$('st-pmsg').textContent='Test sent.'}catch(e){$('st-pmsg').textContent=e.message}};
+  $('st-x').onclick=close;$('bg').onclick=e=>{if(e.target.id==='bg')close()};draw()}
+document.getElementById('gear').onclick=settingsSheet;
+setInterval(checkReminders,60000);document.addEventListener('visibilitychange',checkReminders);
+
+/* links from notifications: #today and #plan-tomorrow */
+function fromLink(){const h=location.hash;if(h==='#today'||h==='#plan-tomorrow'){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>openReminder(h==='#today'?'dayEnd':'planTomorrow'),0)}}
+window.addEventListener('hashchange',fromLink);
 render();
+checkReminders();fromLink();
 bootSync();
 if('serviceWorker' in navigator&&window.PT_SW&&location.protocol!=='file:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }

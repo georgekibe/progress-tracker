@@ -25,3 +25,29 @@ returns void language sql security definer set search_path = public, auth as $$
 $$;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- Phone notifications: one row per phone/browser that turned them on.
+create table if not exists public.push_subs (
+  endpoint   text primary key,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  sub        jsonb not null,
+  created_at timestamptz not null default now()
+);
+alter table public.push_subs enable row level security;
+drop policy if exists "read own subs"   on public.push_subs;
+drop policy if exists "insert own subs" on public.push_subs;
+drop policy if exists "update own subs" on public.push_subs;
+drop policy if exists "delete own subs" on public.push_subs;
+create policy "read own subs"   on public.push_subs for select using (auth.uid() = user_id);
+create policy "insert own subs" on public.push_subs for insert with check (auth.uid() = user_id);
+create policy "update own subs" on public.push_subs for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "delete own subs" on public.push_subs for delete using (auth.uid() = user_id);
+
+-- Which reminders were already sent today (only the server writes here).
+create table if not exists public.reminder_log (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind    text not null,
+  day     date not null,
+  primary key (user_id, kind, day)
+);
+alter table public.reminder_log enable row level security;

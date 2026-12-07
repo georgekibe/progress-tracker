@@ -24,4 +24,7 @@ When adding or changing a feature: add a row here, add or update the tests, then
 | Offline | opens with no internet, manifest/icons, waiting changes upload, two-device offline merge | offline.spec.ts |
 | Preview sandbox | works without form submits or clipboard | sandbox.spec.ts |
 | Layout | no sideways scroll at 360px (light/dark), dark background, sheet buttons on screen | layout.spec.ts |
+| Reminders (in app) | settings defaults and saving; unfinished tasks after the set time (names, counts, all done, dismiss, later time, off, schedules); plan tomorrow (empty vs planned, opens tomorrow + add screen); links #today / #plan-tomorrow | reminders.spec.ts |
+| Phone notifications | switch states (no accounts, signed out, off/on), turning on saves the subscription and time zone, turning off removes it; service worker shows the push and opens the right screen | reminders.spec.ts, server-reminders.spec.ts |
+| Reminder job (server) | planned tasks per day match the app, timing window, once-a-day wording, more-than-three summary, defaults, local time zones, one-file function generated | server-reminders.spec.ts |
 | Live (real services) | database + row security, sign-up settings, full account round trip, hosted build + version | tests-live/ |
