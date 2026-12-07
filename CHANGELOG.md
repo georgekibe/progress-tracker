@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.4.0 — in review (branch release/1.4.0)
+## 1.4.0 — 2026-12-07
 - **Repeating schedules**: repeat a task every day, every week, every 2 weeks, every month or every year. Set how many times (e.g. Workout 2 times a week), optional set days (Mon and Thu), a From and optional To date, and optional months (e.g. only Jan and Feb). Flexible "any day" goals count toward the week; monthly ones toward the month; yearly ones toward the year.
 - **Manage tasks**: each task's page lists its schedules with Edit and Delete, "+ Add a schedule", rename applies everywhere (including scheduled weeks), and "Delete this task" (stops schedules, removes it from this week on, keeps past history).
 - **Remove from this day**: take a task off one specific day, for one-week plans and for schedules (only that date is skipped).
