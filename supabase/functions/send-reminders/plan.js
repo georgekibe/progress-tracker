@@ -23,7 +23,7 @@ function ruleDays(x, m) {
   return (x.days || []).filter(i => open.includes(i));
 }
 
-/** Tasks planned for a date: [{ id, name, done }] */
+/** Tasks planned for a date: [{ id, name, done, reason?, moved?, old? }] (old = moved here from an earlier day) */
 export function plannedFor(data, dateKey) {
   const d = parse(dateKey), m = mon(d), w = wd(d), wk = (data.weeks || {})[key(m)] || [];
   const name = id => ((data.tasks || []).find(t => t.id === id) || {}).name || '';
@@ -34,7 +34,13 @@ export function plannedFor(data, dateKey) {
     if (wk.some(g => g.id === x.taskId)) return; // that week's own plan wins
     if (ruleDays(x, m).includes(w)) out.set(x.taskId, name(x.taskId));
   });
-  return [...out].map(([id, n]) => ({ id, name: n, done: done.has(id) }));
+  const notes = (data.notes || {})[dateKey] || {}, moves = (data.moves || {})[dateKey] || {};
+  const list = [...out].map(([id, n]) => ({ id, name: n, done: done.has(id), reason: !!notes[id], moved: !!moves[id] }));
+  // tasks not done on an earlier day and moved to this date ("old undone")
+  Object.keys(data.moves || {}).sort().forEach(f => Object.entries(data.moves[f] || {}).forEach(([id, mv]) => {
+    if (mv && mv.to === dateKey) list.push({ id, name: name(id), done: !!mv.done, old: true, from: f });
+  }));
+  return list;
 }
 
 export const DEFAULTS = { dayEnd: { on: true, time: '22:00' }, planTomorrow: { on: true, time: '20:00' } };
@@ -54,7 +60,8 @@ export function dueReminders(data, todayKey, nowMinutes, windowMins = 120) {
   const s = reminderSettings(data), out = [];
   const inWindow = t => nowMinutes >= mins(t) && nowMinutes < mins(t) + windowMins;
   if (s.dayEnd.on && inWindow(s.dayEnd.time)) {
-    const left = plannedFor(data, todayKey).filter(x => !x.done).map(x => x.name);
+    // a reason or a move counts as dealt with
+    const left = plannedFor(data, todayKey).filter(x => !x.done && !x.reason && !x.moved).map(x => x.name);
     if (left.length) out.push({ kind: 'dayEnd', title: `${left.length} task${left.length === 1 ? '' : 's'} not done today`, body: `Still to do: ${list(left)}.`, url: './#today' });
   }
   if (s.planTomorrow.on && inWindow(s.planTomorrow.time)) {

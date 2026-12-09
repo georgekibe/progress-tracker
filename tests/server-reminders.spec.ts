@@ -28,6 +28,22 @@ test.describe('Server reminder logic (what the phone job sends)', () => {
     expect(plannedFor(d, '2026-12-19').map(x => x.name)).toEqual(['Swim']);
   });
 
+  test('a reason or a move counts as dealt with; tasks moved to today are still reminded', () => {
+    const d: any = base();
+    d.notes = { '2026-12-05': { walk: { text: 'Rain', ok: false } } };
+    d.moves = { '2026-12-01': { walk: { to: '2026-12-05', done: false } }, '2026-11-30': { gym: { to: '2026-12-05', done: true } } };
+    d.moves['2026-12-05'] = { swim: { to: '2026-12-06', done: false } };
+    const p = plannedFor(d, '2026-12-05');
+    expect(p.map(x => [x.name, x.done, !!x.reason, !!x.moved, !!(x as any).old])).toEqual([
+      ['Gym', true, false, false, false], ['Walk', false, true, false, false], ['Swim', false, false, true, false],
+      ['Gym', true, false, false, true], ['Walk', false, false, false, true]]);
+    const r = dueReminders(d, '2026-12-05', 22 * 60 + 5).find(x => x.kind === 'dayEnd');
+    expect(r).toMatchObject({ title: '1 task not done today', body: 'Still to do: Walk.' });
+    // a task moved into an otherwise empty tomorrow means tomorrow is planned
+    const e: any = base(); e.moves = { '2026-12-03': { read: { to: '2026-12-04', done: false } } };
+    expect(dueReminders(e, '2026-12-03', 20 * 60 + 1).find(x => x.kind === 'planTomorrow')).toBeUndefined();
+  });
+
   test('unfinished tasks reminder at 22:00 lists what is left', () => {
     const r = dueReminders(base(), '2026-12-05', 22 * 60 + 5);
     expect(r.find(x => x.kind === 'dayEnd')).toMatchObject({ title: '2 tasks not done today', body: 'Still to do: Walk, Swim.', url: './#today' });

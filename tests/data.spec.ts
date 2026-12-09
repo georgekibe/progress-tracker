@@ -54,7 +54,7 @@ test.describe('Backup, clear and restore', () => {
     await gotoDay(page, 0); await check(page, 'Gym').click();
     await page.locator('#cp').click();
     const csv = await clip(page);
-    expect(csv.split('\n')[0]).toBe('date,day,week_start,goal,weekly_target,planned_that_day,done');
+    expect(csv.split('\n')[0]).toBe('date,day,week_start,goal,weekly_target,planned_that_day,done,points,reason,reason_accepted,moved_to,moved_done');
     expect(csv).toContain('"Read, then rest"');
     await wipe(page);
     await restore(page, csv);

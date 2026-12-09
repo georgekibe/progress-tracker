@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0 — 2026-12-09
+- **Reasons for tasks not done**: on today or an earlier day, a planned task that isn't done gets *Add a reason*. Tick *Accept reason* to count it as half a point (shows as ½ in the week and month).
+- **Move to another day**: a task not done can be moved to today or a later date. It stays planned on its own day and shows on the new day under *Old undone tasks*. Done there, it earns the % set in Settings (default 50%) for its original day, instead of 100%. *Undo move* and *Move again* are there too. If it has both an accepted reason and a move, the higher counts.
+- **Settings → Scoring**: choose how much moved tasks count (0–100%).
+- **Daily gratitude** (Settings → Daily gratitude): a *Grateful for* list on each day; add one or more things, remove them.
+- **One-off tasks**: when adding a new task, tick *One-off task* to plan it for this week only, without keeping it in your task list. *Keep it* in the Week view saves it for good.
+- Reminders: a task with a reason or moved away is no longer listed as unfinished; old undone tasks due today are (in the app and in phone notifications).
+- Reasons, moves and gratitude sync between devices and are in backups; the CSV gains points, reason, reason_accepted, moved_to and moved_done columns.
+- New tests: `not-done.spec.ts`, `gratitude-oneoff.spec.ts`, plus server-reminder and sync tests. See TESTS.md.
+
 ## 1.4.0 — 2026-12-07
 - **Repeating schedules**: repeat a task every day, every week, every 2 weeks, every month or every year. Set how many times (e.g. Workout 2 times a week), optional set days (Mon and Thu), a From and optional To date, and optional months (e.g. only Jan and Feb). Flexible "any day" goals count toward the week; monthly ones toward the month; yearly ones toward the year.
 - **Manage tasks**: each task's page lists its schedules with Edit and Delete, "+ Add a schedule", rename applies everywhere (including scheduled weeks), and "Delete this task" (stops schedules, removes it from this week on, keeps past history).

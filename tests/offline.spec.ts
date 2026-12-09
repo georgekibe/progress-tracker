@@ -117,6 +117,42 @@ test.describe('Offline changes sync when back online', () => {
     await aCtx.close(); await bCtx.close();
   });
 
+  test('reasons, moves, gratitude and one-off tasks sync and merge between devices', async ({ browser }) => {
+    const cloud = new FakeCloud();
+    const aCtx = await browser.newContext(), bCtx = await browser.newContext();
+    const a = await device(aCtx, cloud), b = await device(bCtx, cloud);
+    await account(a, 'george@example.com', 'up');
+    await addTask(a, 'Boxing', [0, 1]);
+    await expect.poll(() => cloud.rows.get('u1')?.tasks?.length).toBe(1);
+    await account(b, 'george@example.com', 'in');
+    await expect(b.locator('.row', { hasText: 'Boxing' }).first()).toBeAttached();
+
+    cloud.offline = true;
+    // phone: a reason on Monday, accepted
+    await gotoDay(a, 0);
+    await a.locator('.undone .nadd').click(); await a.locator('#n-txt').fill('Sick'); await a.locator('#n-ok').check(); await a.locator('#n-save').click();
+    // laptop: move Tuesday to today, switch on gratitude and add one thing
+    await gotoDay(b, 1);
+    await b.locator('.undone .mvb').click(); await b.locator('#mv-save').click();
+    await b.locator('#gear').click(); await b.locator('#st-grat').check(); await b.locator('#st-x').click();
+    await gotoDay(b, 5);
+    await b.locator('#gr-in').fill('Rest'); await b.locator('#gr-add').click();
+    cloud.offline = false;
+
+    await syncNow(a); await syncNow(b); await syncNow(a);
+    for (const p of [a, b]) {
+      await gotoDay(p, 0); await expect(p.locator('.undone .ntext')).toHaveText('“Sick”'); await expect(p.locator('#rpct')).toHaveText('50%');
+      await gotoDay(p, 5); await expect(p.locator('.row.old', { hasText: 'Boxing' })).toBeVisible();
+    }
+    // gratitude is a setting + list: the phone took both
+    await expect(a.locator('.gitem .nm')).toHaveText(['Rest']);
+    const row = cloud.rows.get('u1');
+    expect(Object.keys(row.notes)).toEqual(['2026-11-30']);
+    expect(Object.keys(row.moves)).toEqual(['2026-12-01']);
+    expect(row.grateful['2026-12-05'][0].text).toBe('Rest');
+    await aCtx.close(); await bCtx.close();
+  });
+
   test('changed on one device only: the other device simply takes the update', async ({ browser }) => {
     const cloud = new FakeCloud();
     const aCtx = await browser.newContext(), bCtx = await browser.newContext();

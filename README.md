@@ -14,6 +14,9 @@ It's one HTML page with no build framework. Data is always saved on the device f
 | **Repeating schedules** | Every day / week / 2 weeks / month / year, with times per period, optional set days, From/To dates and a months filter. Flexible goals count toward the week, monthly ones toward the month, yearly ones toward the year. A week can be changed on its own without touching the schedule. |
 | **Manage tasks** | Task page: rename everywhere, schedules (add, edit, delete), delete task (keeps history). Remove a task from one specific day. |
 | **Reminders** | Settings: unfinished tasks (22:00) and plan tomorrow (20:00), each on/off with its own time. Banners in the app; phone notifications through a Supabase job. See NOTIFICATIONS.md. |
+| **Not done** | A planned task not done (today or earlier) can get a reason; an accepted reason counts as half a point. It can also be moved to today or a later date, where it shows as an "old undone" task; done there it earns the Settings % (default 50%) for its original day. |
+| **Daily gratitude** | Switch on in Settings: a "Grateful for" list on each day. |
+| **One-off tasks** | Tick "One-off task" when adding a new task to plan it for that week without keeping it in the task list ("Keep it" saves it later). |
 | **Charts** | Done / Not done / Still to do donut on Day, Week, Month and Year. |
 | **Week plan** | Each week has its own plan. A task gets a count per week (1–7) and is assigned to specific days. You can copy last week's plan forward. |
 | **Scoring** | Done ÷ planned. Four planned days with three done gives 75% for that task. A done day that wasn't planned still counts, up to the weekly count. |
@@ -99,9 +102,13 @@ All tests run on a fixed clock (Saturday 5 Dec 2026, 12:00 Africa/Nairobi), so e
 
 ```js
 {
-  tasks: [{ id, name }],                                  // lifetime list
+  tasks: [{ id, name, temp? }],                           // lifetime list (temp: one-off, hidden from the list)
   weeks: { 'YYYY-MM-DD(Monday)': [{ id, name, target, days:[0..6] }] },
   done:  { 'YYYY-MM-DD': [taskId, ...] },                 // ticks, including extras
+  notes: { 'YYYY-MM-DD': { taskId: { text, ok } } },     // reason not done; ok = accepted, half a point
+  moves: { 'YYYY-MM-DD': { taskId: { to, done } } },     // moved to another date; done there = settings.movedPct
+  grateful: { 'YYYY-MM-DD': [{ id, text }] },
+  rules: [...], settings: { reminders, tz, movedPct, gratitude },
   sample: false, v2: 1
 }
 ```
