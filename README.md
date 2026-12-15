@@ -17,6 +17,7 @@ It's one HTML page with no build framework. Data is always saved on the device f
 | **Not done** | A planned task not done (today or earlier) can get a reason; an accepted reason counts as half a point. It can also be moved to today or a later date, where it shows as an "old undone" task; done there it earns the Settings % (default 50%) for its original day. |
 | **Daily gratitude** | Switch on in Settings: a "Grateful for" list on each day. |
 | **One-off tasks** | Tick "One-off task" when adding a new task to plan it for that week without keeping it in the task list ("Keep it" saves it later). |
+| **Month plan** | Month tab: add a month's tasks with how often only (times a week, times this month, every Thu). Shows which have days set and which don't; assign weekdays or dates later. |
 | **Charts** | Done / Not done / Still to do donut on Day, Week, Month and Year. |
 | **Week plan** | Each week has its own plan. A task gets a count per week (1–7) and is assigned to specific days. You can copy last week's plan forward. |
 | **Scoring** | Done ÷ planned. Four planned days with three done gives 75% for that task. A done day that wasn't planned still counts, up to the weekly count. |

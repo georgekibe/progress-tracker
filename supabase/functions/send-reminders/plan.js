@@ -16,6 +16,8 @@ function ruleActive(x, d) {
   return !(x.skip || []).includes(key(d));
 }
 function ruleDays(x, m) {
+  // a month-plan task ("4 times this month") with its dates picked
+  if (x.freq === 'monthly' && (x.dates || []).length) return [0, 1, 2, 3, 4, 5, 6].filter(i => x.dates.includes(key(add(m, i))) && ruleActive(x, add(m, i)));
   if (!WEEKLY.includes(x.freq)) return [];
   if (x.freq === 'biweekly' && Math.round((m - mon(parse(x.start))) / 6048e5) % 2) return [];
   const open = [0, 1, 2, 3, 4, 5, 6].filter(i => ruleActive(x, add(m, i)));

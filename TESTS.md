@@ -33,4 +33,5 @@ When adding or changing a feature: add a row here, add or update the tests, then
 | Daily gratitude | off by default, Settings switch remembered, list kept while hidden; add by button/Enter, remove, empty ignored; one list per day, past days allowed, future days not; in backups | gratitude-oneoff.spec.ts |
 | One-off tasks | ticked in the add sheet: planned and scored, tagged "one-off", not in My tasks / Tasks tab / suggestions; saved tasks have no option; Keep it; same name again reuses it; logging it as an extra keeps it; survives reload | gratitude-oneoff.spec.ts |
 | Sync of new data | reasons, moves, gratitude setting and list merge between two devices changed offline | offline.spec.ts |
+| Month plan | plan a month with how often only (times a week / this month / every Thu); not-assigned status; assign weekdays (exact count) or calendar dates; clear; partly set week by week; this month starts today; unassigned tasks on Day view and counted; edit, no duplicates, remove; server reminders use picked dates | month-plan.spec.ts |
 | Live (real services) | database + row security, sign-up settings, full account round trip, hosted build + version | tests-live/ |

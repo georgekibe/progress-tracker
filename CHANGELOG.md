@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 — 2026-12-16
+- **Month plan** (Month tab → *+ Plan January's tasks*): add the tasks for a month with only how often — times a week, times this month, or set days like every Thursday. No dates needed when planning.
+- The month's plan list shows each task, how often, how many done so far, and whether its days are set: *Days not assigned yet*, *Days set in 2 of 5 weeks* (set week by week in the Week tab), or *Days set: every Mon, Wed, Fri*.
+- **Assign days later**: weekdays for "times a week" (same every week), or dates on a calendar for "times this month". Edit, clear the days, or remove a task from the month.
+- Unassigned tasks still show on the Day view (Any day this week / This month) and count when done. Dates picked for monthly tasks become planned days (also for phone reminders).
+- New tests: `month-plan.spec.ts`.
+
 ## 1.5.0 — 2026-12-09
 - **Reasons for tasks not done**: on today or an earlier day, a planned task that isn't done gets *Add a reason*. Tick *Accept reason* to count it as half a point (shows as ½ in the week and month).
 - **Move to another day**: a task not done can be moved to today or a later date. It stays planned on its own day and shows on the new day under *Old undone tasks*. Done there, it earns the % set in Settings (default 50%) for its original day, instead of 100%. *Undo move* and *Move again* are there too. If it has both an accepted reason and a move, the higher counts.

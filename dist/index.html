@@ -9,7 +9,7 @@
 <script>window.PT_SW=1</script>
 <style>[hidden]{display:none!important}body{padding-top:env(safe-area-inset-top,0px)}</style>
 <script>window.PT_CONFIG={"supabaseUrl":"https://yvpshabmhvcyaxtbjwpt.supabase.co","supabaseAnonKey":"sb_publishable_nR4xhC5xFdXNcUtQ-7i42A_7MNHO3qk","vapidPublicKey":""}</script>
-<script>window.PT_VERSION="1.5.0"</script>
+<script>window.PT_VERSION="1.6.0"</script>
 <title>Progress Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -126,6 +126,10 @@ h2 span{font:500 14px Inter,sans-serif;color:var(--mute)}
 .chk[aria-pressed=true] svg{opacity:1;stroke:var(--doneink)}
 .sw.sw2{grid-template-columns:minmax(0,1fr) auto}
 .pctin{display:flex!important;grid-auto-flow:column;align-items:center;gap:4px;font-weight:600}.pctin input{width:68px;font:16px Inter,sans-serif;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 10px}.cal i{font-style:normal;text-align:center;font-size:12px;color:var(--mute);font-weight:600}
+.cal button{font:600 15px Inter,sans-serif;aspect-ratio:1;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;min-width:0}
+.cal button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.cal button:disabled{opacity:.3;cursor:default}
+.prow.unset{border-style:dashed}.pst .tag{border-color:var(--hot);color:var(--hot)}
 .undone{margin:-2px 0 8px;padding:10px 12px;border:1px dashed var(--line);border-radius:14px;display:grid;gap:8px;font-size:14px}
 .undone .note{display:grid;gap:6px;justify-items:start}.ntext{font-style:italic;color:var(--ink);overflow-wrap:anywhere}
 .uacts{display:flex;gap:8px;flex-wrap:wrap}.uacts:empty{display:none}
@@ -354,7 +358,8 @@ function findOrMake(n,keep=true){let t=state.tasks.find(x=>x.name.toLowerCase()=
 const rules=()=>(state.rules||[]).filter(x=>!x.deleted);
 function ruleActive(x,d){if(d<parse(x.start))return false;if(x.end&&d>parse(x.end))return false;
   if(x.months&&x.months.length&&!x.months.includes(d.getMonth()+1))return false;return !(x.skip||[]).includes(key(d))}
-function ruleGoal(x,m){if(!WEEKLY.includes(x.freq))return null;
+function ruleGoal(x,m){if(x.freq==='monthly'&&x.dates&&x.dates.length){const ds=[0,1,2,3,4,5,6].filter(i=>x.dates.includes(key(add(m,i)))&&ruleActive(x,add(m,i)));return ds.length?{id:x.taskId,name:taskName(x.taskId),rule:x.id,target:ds.length,days:ds}:null}
+  if(!WEEKLY.includes(x.freq))return null;
   if(x.freq==='biweekly'){const k=Math.round((m-mon(parse(x.start)))/6048e5);if(k%2)return null}
   const open=[0,1,2,3,4,5,6].filter(i=>ruleActive(x,add(m,i)));if(!open.length)return null;
   const base={id:x.taskId,name:taskName(x.taskId),rule:x.id};
@@ -367,9 +372,21 @@ function ruleSummary(x){const n=x.times||1,per=FREQ[x.freq][1];
   const how=x.freq==='daily'?'Every day':(x.days&&x.days.length&&WEEKLY.includes(x.freq))?`${x.freq==='biweekly'?'Every 2 weeks on':'Every'} ${x.days.map(i=>DN[i]).join(', ')}`:`${n} time${n===1?'':'s'} a ${per}, any day`;
   return `${how} · from ${fmtD(x.start)}${x.end?` to ${fmtD(x.end)}`:''}${x.months&&x.months.length?` · only ${x.months.map(i=>MN[i-1]).join(', ')}`:''}`}
 /* items counted per month or per year (monthly / yearly rules) */
-function periodRuleItems(freq,a,b){return rules().filter(x=>x.freq===freq).map(x=>{const ds=[];for(let d=new Date(a);d<=b;d=add(d,1))if(ruleActive(x,d))ds.push(new Date(d));if(!ds.length)return null;
+function periodRuleItems(freq,a,b){return rules().filter(x=>x.freq===freq&&!(x.dates&&x.dates.length)).map(x=>{const ds=[];for(let d=new Date(a);d<=b;d=add(d,1))if(ruleActive(x,d))ds.push(new Date(d));if(!ds.length)return null;
   const c=ds.filter(d=>isDone(d,x.taskId)).length;return {rule:x,id:x.taskId,name:taskName(x.taskId),target:Math.min(x.times||1,ds.length),c:Math.min(c,Math.min(x.times||1,ds.length)),first:ds[0],last:ds[ds.length-1]}}).filter(Boolean)}
 
+/* month plan: rules made for one month (rule.plan = 'YYYY-MM'); days can be assigned later */
+const planKey=(y,mo)=>`${y}-${pad(mo+1)}`;
+function planRules(y,mo){return rules().filter(x=>x.plan===planKey(y,mo))}
+function planFreqText(x){const n=x.times||1;if(x.freq==='monthly')return `${n} time${n===1?'':'s'} this month`;
+  if(x.days&&x.days.length)return `${n} time${n===1?'':'s'} a week · every ${x.days.map(i=>DN[i]).join(', ')}`;return `${n} time${n===1?'':'s'} a week`}
+function planWeeks(x){const out=[];for(let m=mon(parse(x.start));m<=parse(x.end);m=add(m,7))if([0,1,2,3,4,5,6].some(i=>ruleActive(x,add(m,i))))out.push(m);return out}
+/* assigned to days? {state:'all'|'some'|'none', text} */
+function planStatus(x){if(x.freq==='monthly'){const n=(x.dates||[]).length;return n?{state:'all',text:`Days set: ${x.dates.map(k=>parse(k).getDate()).join(', ')}`}:{state:'none',text:'Days not assigned yet'}}
+  if(x.days&&x.days.length)return {state:'all',text:`Days set: every ${x.days.map(i=>DN[i]).join(', ')}`};
+  const ws=planWeeks(x),k=ws.filter(m=>(state.weeks[key(m)]||[]).some(g=>g.id===x.taskId&&!g.removed&&g.days&&g.days.length)).length;
+  return k?{state:k===ws.length?'all':'some',text:`Days set in ${k} of ${ws.length} week${ws.length===1?'':'s'}`}:{state:'none',text:'Days not assigned yet'}}
+function planDone(x){let c=0;for(let d=parse(x.start);d<=parse(x.end);d=add(d,1))if(isDone(d,x.taskId))c++;return c}
 function goalsFor(m){const man=state.weeks[key(m)]||[],out=man.filter(g=>!g.removed).map(g=>g);
   rules().forEach(x=>{if(man.some(g=>g.id===x.taskId))return;const g=ruleGoal(x,m);if(!g)return;const ex=out.find(y=>y.id===g.id&&y.rule);
     if(ex){ex.days=[...new Set([...ex.days,...g.days])].sort();ex.target=Math.min(7,Math.max(ex.target+g.target,ex.days.length))}else out.push(g)});
@@ -615,7 +632,11 @@ function render(){
     bars(wks.map(m=>{let got=0,tot=0;for(let i=0;i<7;i++){const d=add(m,i);if(d.getMonth()!==mo||d>t)continue;const ds=dayStats(d);got+=ds.got;tot+=ds.total}
       const lo=m.getMonth()===mo?m:first;return {label:`${lo.getDate()} ${MN[mo]}`,p:P(got,tot),fut:lo>t,go:()=>{cur=m;view='week'}}}),wks.length);
     const items=Object.values(A.tasks).filter(it=>it.dates.length||it.flex).sort((p1,p2)=>p2.dates.length-p1.dates.length||p1.name.localeCompare(p2.name));
-    main.innerHTML=chart({done:A.got,missed:A.total-A.got,todo:A.planned-A.total},MFULL[mo])+`<button class="add" id="mplan" style="margin-bottom:10px">+ Plan a task across ${MFULL[mo]}</button><button class="add" id="msched" style="margin-bottom:18px">+ Repeat a task (daily, weekly, every 2 weeks, monthly…)</button>
+    const pr=planRules(y,mo),pst=pr.map(planStatus),pa=pst.filter(z=>z.state==='all').length;
+    const planBox=`<h2>${MFULL[mo]} plan <span>${pr.length?`${pa} of ${pr.length} with days set`:'how often, days later'}</span></h2><div class="list" id="mpl">${pr.map((x,i)=>`<div class="row prow${pst[i].state==='all'?'':' unset'}" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${esc(taskName(x.taskId))}</div><div class="sub">${esc(planFreqText(x))} · done ${planDone(x)} so far</div>
+      <div class="sub pst">${pst[i].state==='all'?'':'<span class="tag">not assigned</span> '}${esc(pst[i].text)}</div><div class="uacts" style="margin-top:6px"><button type="button" class="ubtn asgn" data-r="${x.id}">${pst[i].state==='none'?'Assign days':'Change days'}</button><button type="button" class="ubtn pedit" data-r="${x.id}">Edit</button></div></div></div>`).join('')||`<div class="empty">Add the tasks you want to do in ${MFULL[mo]} and how often. Pick the days whenever you're ready.</div>`}</div>
+      <button class="add" id="mpadd" style="margin:10px 0 18px">+ Plan ${MFULL[mo]}'s tasks</button>`;
+    main.innerHTML=chart({done:A.got,missed:A.total-A.got,todo:A.planned-A.total},MFULL[mo])+planBox+`<button class="add" id="mplan" style="margin-bottom:10px">+ Plan a task on set dates across months</button><button class="add" id="msched" style="margin-bottom:18px">+ Repeat a task (daily, weekly, every 2 weeks, monthly…)</button>
     <h2>Planned in ${MFULL[mo]} <span>${items.length} task${items.length===1?'':'s'} · tap for details</span></h2>
     <div class="list">${items.map(it=>{const rec=recur(it,y,mo);
       return `<button class="row trow" data-t="${it.id}" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${esc(it.name)}</div>
@@ -628,6 +649,9 @@ function render(){
       const days=[...Array(7)].map((_,i)=>add(m,i)).filter(d=>d.getMonth()===mo),lo=days[0],hi=days[days.length-1];
       return {label:`${lo.getDate()}${hi>lo?'–'+hi.getDate():''} ${MN[mo]}`,sub:tot?`${got} of ${tot} done${pl>tot?` · ${pl-tot} still to come`:''}`:pl?`${pl} planned, upcoming`:'Nothing planned',got,total:tot,fut:lo>t,cur:key(m)===key(mon(t)),go:()=>{cur=m;view='week'}}})));
     document.getElementById('mplan').onclick=()=>monthSheet(y,mo);
+    document.getElementById('mpadd').onclick=()=>scheduleSheet('',null,{y,mo});
+    main.querySelectorAll('.asgn').forEach(b2=>b2.onclick=()=>assignSheet(b2.dataset.r));
+    main.querySelectorAll('.pedit').forEach(b2=>b2.onclick=()=>scheduleSheet('',b2.dataset.r));
     document.getElementById('msched').onclick=()=>scheduleSheet();
     main.querySelectorAll('.trow').forEach(b2=>b2.onclick=()=>{view='tasks';taskId=b2.dataset.t;render();window.scrollTo(0,0)});
   }
@@ -826,23 +850,27 @@ function monthSheet(y,mo,pre){
   upd();if(!pre)qi.focus();
 }
 /* repeat a task: every day / week / 2 weeks / month / year, with dates and months */
-function scheduleSheet(pre,ruleId){
+function scheduleSheet(pre,ruleId,plan){
   const box=document.getElementById('sheet'),ex=ruleId?rules().find(x=>x.id===ruleId):null;
+  if(ex&&ex.plan&&!plan){const [py,pm]=ex.plan.split('-').map(Number);plan={y:py,mo:pm-1}}
   let sel=ex?ex.taskId:(pre||''),q='',freq=ex?ex.freq:'weekly',times=ex?ex.times||1:2,days=ex&&ex.days?[...ex.days]:[],months=ex&&ex.months?[...ex.months]:[];
+  if(plan&&!ex)times=1;
+  const pA=plan?new Date(plan.y,plan.mo,1,12):null,pB=plan?new Date(plan.y,plan.mo+1,0,12):null,pS=plan?(ex?parse(ex.start):(today()>pA&&today()<=pB?today():pA)):null;
   const MAX={weekly:7,biweekly:14,monthly:31,yearly:365};
-  box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet" role="dialog" aria-label="Repeat a task"><h3>${ex?'Edit schedule':'Repeat a task'}</h3><div class="hint" style="margin-top:-8px">It's added to every matching week, month or year automatically.</div>
+  box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet" role="dialog" aria-label="Repeat a task"><h3>${plan?`${ex?'Edit':'Plan'} for ${MFULL[plan.mo]} ${plan.y}`:ex?'Edit schedule':'Repeat a task'}</h3><div class="hint" style="margin-top:-8px">${plan?'Just say how often. You can pick the days later.':"It's added to every matching week, month or year automatically."}</div>
     <div class="fld"><label for="s-q">Task</label><div id="schosen"></div><input type="search" id="s-q" placeholder="Search your tasks or type a new one" autocomplete="off"><div class="res" id="sres"></div></div>
-    <div class="fld"><span class="lb">How often?</span><div class="pick" id="sfreq">${Object.keys(FREQ).map(f=>`<button type="button" data-f="${f}">${FREQ[f][0]}</button>`).join('')}</div></div>
+    <div class="fld"><span class="lb">How often?</span><div class="pick" id="sfreq">${(plan?['weekly','monthly']:Object.keys(FREQ)).map(f=>`<button type="button" data-f="${f}">${plan?(f==='weekly'?'Times a week':'Times this month'):FREQ[f][0]}</button>`).join('')}</div></div>
     <div class="fld" id="stimes"><span class="lb" id="stl"></span><div class="step"><button type="button" id="sm" aria-label="Fewer">−</button><b id="stv"></b><button type="button" id="sp" aria-label="More">+</button></div></div>
-    <div class="fld" id="sdaysf"><span class="lb">On set days? <span class="hint">optional, leave empty for any day</span></span><div class="chips" id="sdays">${DN.map((n,i)=>`<button type="button" data-d="${i}">${n.slice(0,2)}</button>`).join('')}</div></div>
-    <div class="fld"><span class="lb">Dates</span><div class="drow"><label class="dl">From<input type="date" id="sfrom" value="${ex?ex.start:key(today())}"></label><label class="dl">To (optional)<input type="date" id="sto" value="${ex&&ex.end?ex.end:''}"></label></div></div>
-    <div class="fld"><span class="lb">Only in these months? <span class="hint">optional, leave empty for all</span></span><div class="mgrid" id="smonths">${MN.map((n,i)=>`<button type="button" data-mo="${i+1}">${n}</button>`).join('')}</div></div>
+    <div class="fld" id="sdaysf"><span class="lb">On set days? <span class="hint">${plan?'optional, e.g. every Thu. Leave empty to pick later':'optional, leave empty for any day'}</span></span><div class="chips" id="sdays">${DN.map((n,i)=>`<button type="button" data-d="${i}">${n.slice(0,2)}</button>`).join('')}</div></div>
+    <div class="fld"${plan?' hidden':''}><span class="lb">Dates</span><div class="drow"><label class="dl">From<input type="date" id="sfrom" value="${ex?ex.start:plan?key(pS):key(today())}"></label><label class="dl">To (optional)<input type="date" id="sto" value="${ex&&ex.end?ex.end:plan?key(pB):''}"></label></div></div>
+    <div class="fld"${plan?' hidden':''}><span class="lb">Only in these months? <span class="hint">optional, leave empty for all</span></span><div class="mgrid" id="smonths">${MN.map((n,i)=>`<button type="button" data-mo="${i+1}">${n}</button>`).join('')}</div></div>
     <div class="calc" id="ssum"></div><div class="need" id="serr" role="status"></div>
-    ${ex?'<button type="button" class="del wide" id="sdel">Delete this schedule</button>':''}
-    <div class="acts"><button type="button" class="cancel" id="scx">Cancel</button><button type="button" class="save" id="ssave">Save schedule</button></div></div></div>`;
+    ${ex?`<button type="button" class="del wide" id="sdel">${plan?'Remove from this month':'Delete this schedule'}</button>`:''}
+    <div class="acts"><button type="button" class="cancel" id="scx">Cancel</button><button type="button" class="save" id="ssave">${plan?(ex?'Save':'Add to month plan'):'Save schedule'}</button></div></div></div>`;
   const $=id=>document.getElementById(id),qi=$('s-q'),close=()=>box.innerHTML='';
   const wk=()=>freq==='weekly'||freq==='biweekly';
-  const cur=()=>({id:ex?ex.id:uid(),taskId:sel,freq,times:freq==='daily'?1:(days.length&&wk()?days.length:times),days:wk()?days:[],start:$('sfrom').value,end:$('sto').value||null,months,skip:ex?ex.skip||[]:[]});
+  const cur=()=>{const r={id:ex?ex.id:uid(),taskId:sel,freq,times:freq==='daily'?1:(days.length&&wk()?days.length:times),days:wk()?days:[],start:$('sfrom').value,end:$('sto').value||null,months,skip:ex?ex.skip||[]:[]};
+    if(plan){r.plan=planKey(plan.y,plan.mo);r.dates=freq==='monthly'&&ex&&ex.freq==='monthly'&&(ex.dates||[]).length===times?ex.dates:[]}return r};
   const upd=()=>{const t=state.tasks.find(x=>x.id===sel);
     $('schosen').innerHTML=t?`<div class="chosen"><b>${esc(t.name)}</b>${ex?'':'<button type="button" class="linkb" id="schg">Change</button>'}</div>`:'';qi.hidden=!!t;
     const c=$('schg');if(c)c.onclick=()=>{sel='';upd();qi.focus()};
@@ -855,7 +883,7 @@ function scheduleSheet(pre,ruleId){
     times=Math.min(times,MAX[freq]||7);$('stv').textContent=times;$('stl').textContent=`How many times ${freq==='biweekly'?'every 2 weeks':'a '+FREQ[freq][1]}?`;
     box.querySelectorAll('#sdays button').forEach(b=>b.setAttribute('aria-pressed',days.includes(+b.dataset.d)));
     box.querySelectorAll('#smonths button').forEach(b=>b.setAttribute('aria-pressed',months.includes(+b.dataset.mo)));
-    $('ssum').innerHTML=t&&$('sfrom').value?`<b>${esc(t.name)}</b>: ${esc(ruleSummary(cur()))}`:'Choose a task and a start date.'};
+    $('ssum').innerHTML=plan?(t?`<b>${esc(t.name)}</b>: ${esc(planFreqText(cur()))} in ${MFULL[plan.mo]}`:'Choose a task.'):t&&$('sfrom').value?`<b>${esc(t.name)}</b>: ${esc(ruleSummary(cur()))}`:'Choose a task and a start date.'};
   qi.oninput=()=>{q=qi.value;upd()};
   box.querySelectorAll('#sfreq button').forEach(b=>b.onclick=()=>{freq=b.dataset.f;upd()});
   box.querySelectorAll('#sdays button').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;days=days.includes(d)?days.filter(x=>x!==d):[...days,d].sort();upd()});
@@ -863,12 +891,32 @@ function scheduleSheet(pre,ruleId){
   $('sm').onclick=()=>{times=Math.max(1,times-1);upd()};$('sp').onclick=()=>{times=Math.min(MAX[freq]||7,times+1);upd()};
   $('sfrom').onchange=$('sto').onchange=()=>upd();
   $('scx').onclick=close;$('bg').onclick=e=>{if(e.target.id==='bg')close()};
-  const sd=$('sdel');if(sd)sd.onclick=()=>{if(!sd.dataset.sure){sd.dataset.sure=1;sd.textContent='Tap again to delete this schedule';return}ex.deleted=true;save();close();render();toast('Schedule deleted')};
+  const sd=$('sdel');if(sd)sd.onclick=()=>{if(!sd.dataset.sure){sd.dataset.sure=1;sd.textContent='Tap again to delete this schedule';return}ex.deleted=true;save();close();render();toast(plan?'Removed from the month plan':'Schedule deleted')};
   $('ssave').onclick=()=>{const t=state.tasks.find(x=>x.id===sel),e=$('serr');if(!t){e.textContent='Choose a task first.';return}
     if(!$('sfrom').value){e.textContent='Pick a start date.';return}if($('sto').value&&$('sto').value<$('sfrom').value){e.textContent='The end date is before the start date.';return}
-    const nr=cur();if(ex)Object.assign(ex,nr);else state.rules.push(nr);save();close();render();toast(ex?'Schedule updated':'Schedule added')};
+    if(plan&&!ex&&planRules(plan.y,plan.mo).some(x=>x.taskId===t.id)){e.textContent=`${t.name} is already in the ${MFULL[plan.mo]} plan. Tap it there to change it.`;return}
+    const nr=cur();if(ex)Object.assign(ex,nr);else state.rules.push(nr);save();close();render();toast(plan?(ex?'Month plan updated':`${t.name} added to the ${MFULL[plan.mo]} plan`):ex?'Schedule updated':'Schedule added')};
   upd();if(!sel)qi.focus();
 }
+
+/* pick the days for a month-plan task: weekdays (same every week) or dates (times this month) */
+function assignSheet(ruleId){const x=rules().find(r=>r.id===ruleId);if(!x)return;const box=document.getElementById('sheet'),close=()=>box.innerHTML='',n=x.times||1,mo=parse(x.start).getMonth(),y=parse(x.start).getFullYear();
+  const monthly=x.freq==='monthly';let pick=monthly?[...(x.dates||[])]:[...(x.days||[])];
+  const A=new Date(y,mo,1,12),B=new Date(y,mo+1,0,12),cells=[];for(let i=0;i<wd(A);i++)cells.push('<span></span>');
+  for(let d=new Date(A);d<=B;d=add(d,1))cells.push(`<button type="button" data-k="${key(d)}"${ruleActive(x,d)?'':' disabled'} aria-label="${DN[wd(d)]} ${d.getDate()} ${MN[mo]}">${d.getDate()}</button>`);
+  box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet" role="dialog" aria-label="Pick the days"><h3>Pick the days</h3><div class="hint" style="margin-top:-8px">${esc(taskName(x.taskId))} · ${esc(planFreqText({...x,days:[]}))}</div>
+    ${monthly?`<div class="cal" id="as-cal">${DN.map(d=>`<i>${d.slice(0,2)}</i>`).join('')}${cells.join('')}</div>`:`<div class="chips" id="as-days">${DN.map((d,i)=>`<button type="button" data-d="${i}">${d.slice(0,2)}</button>`).join('')}</div><div class="hint">Same days every week in ${MFULL[mo]}. To use different days each week, tap the days in the Week tab instead.</div>`}
+    <div class="calc" id="as-n"></div><div class="need" id="as-err" role="status"></div>
+    ${pick.length?'<button type="button" class="linkb left" id="as-clr">Clear the days (pick later)</button>':''}
+    <div class="acts"><button type="button" class="cancel" id="as-cx">Cancel</button><button type="button" class="save" id="as-save">Save days</button></div></div></div>`;
+  const $=id=>document.getElementById(id);
+  const upd=()=>{box.querySelectorAll(monthly?'#as-cal button':'#as-days button').forEach(b=>b.setAttribute('aria-pressed',pick.includes(monthly?b.dataset.k:+b.dataset.d)));
+    $('as-n').textContent=pick.length===n?`${n} picked.`:pick.length<n?`Pick ${n-pick.length} more (${n} ${monthly?'this month':'a week'}).`:`That's ${pick.length-n} too many: pick ${n}.`};
+  box.querySelectorAll(monthly?'#as-cal button':'#as-days button').forEach(b=>b.onclick=()=>{const v=monthly?b.dataset.k:+b.dataset.d;pick=pick.includes(v)?pick.filter(z=>z!==v):[...pick,v].sort((a,b2)=>a<b2?-1:1);$('as-err').textContent='';upd()});
+  $('as-cx').onclick=close;$('bg').onclick=e=>{if(e.target.id==='bg')close()};
+  const clr=$('as-clr');if(clr)clr.onclick=()=>{if(monthly)x.dates=[];else x.days=[];save();close();render();toast('Days cleared')};
+  $('as-save').onclick=()=>{if(pick.length!==n){$('as-err').textContent=`Pick exactly ${n} day${n===1?'':'s'}.`;return}if(monthly)x.dates=pick;else x.days=pick;save();close();render();toast(`Days set for ${taskName(x.taskId)}`)};
+  upd()}
 
 function logSheet(d){
   const box=document.getElementById('sheet');let q='';
