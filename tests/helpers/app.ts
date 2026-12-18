@@ -21,7 +21,7 @@ export async function wipe(page: Page) {
   await expect(page.locator('#expmsg')).toContainText('All data cleared');
 }
 
-export async function tab(page: Page, name: 'Day' | 'Week' | 'Month' | 'Year' | 'Tasks') {
+export async function tab(page: Page, name: 'Day' | 'Week' | 'Month' | 'Year' | 'Tasks' | 'Board') {
   await page.locator('.tabs button', { hasText: name }).click();
 }
 

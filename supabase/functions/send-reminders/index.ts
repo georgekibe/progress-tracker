@@ -53,6 +53,13 @@ function plannedFor(data, dateKey) {
   return list;
 }
 
+/** Sprint Board issues counted on a date (not done, not deleted): their due date, or their sprint's last day. */
+function issuesDueOn(data, dateKey) {
+  const sprint = id => (data.sprints || []).find(s => s.id === id && !s.deleted);
+  const due = x => x.due || ((sprint(x.sprint) || {}).end) || '';
+  return (data.issues || []).filter(x => !x.deleted && x.status !== 'done' && due(x) === dateKey).map(x => `${x.key} ${x.summary}`);
+}
+
 const DEFAULTS = { dayEnd: { on: true, time: '22:00' }, planTomorrow: { on: true, time: '20:00' } };
 const reminderSettings = data => {
   const r = ((data.settings || {}).reminders) || {};
@@ -70,8 +77,8 @@ function dueReminders(data, todayKey, nowMinutes, windowMins = 120) {
   const s = reminderSettings(data), out = [];
   const inWindow = t => nowMinutes >= mins(t) && nowMinutes < mins(t) + windowMins;
   if (s.dayEnd.on && inWindow(s.dayEnd.time)) {
-    // a reason or a move counts as dealt with
-    const left = plannedFor(data, todayKey).filter(x => !x.done && !x.reason && !x.moved).map(x => x.name);
+    // a reason or a move counts as dealt with; Sprint Board issues due today count too
+    const left = [...plannedFor(data, todayKey).filter(x => !x.done && !x.reason && !x.moved).map(x => x.name), ...issuesDueOn(data, todayKey)];
     if (left.length) out.push({ kind: 'dayEnd', title: `${left.length} task${left.length === 1 ? '' : 's'} not done today`, body: `Still to do: ${list(left)}.`, url: './#today' });
   }
   if (s.planTomorrow.on && inWindow(s.planTomorrow.time)) {

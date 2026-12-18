@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0 — 2026-12-18
+- **Sprint Board** (new *Board* tab), like Jira: **epics** with their own colour and a start and end date you set freely (quick lengths or any date), **issues** (story, task, bug) with Fibonacci **story points** (0–21), priority, assignee, due date and labels, and **sprints** with any length (1–4 weeks or custom dates). Issues get keys PT-1, PT-2, …
+- Four views: **Board** (To do / In progress / In review / Done; drag cards or use the arrows; filter by epic), **Backlog** (sprints and backlog, quick add, move issues between sprints, start one sprint at a time with its commitment recorded), **Epics** (roadmap bars, progress, on track / overdue) and **Reports**.
+- **Complete sprint**: a snapshot is kept for its report; open issues move to the backlog, the next sprint, or a new sprint of the same length.
+- **Reports**: sprint report (committed / completed / not completed), burndown chart, **Breakdown** by status, type, priority and epic (all issues or the selected sprint; placed first), **Velocity** with a choice of how many sprints to show (3, 6, 9, 12 or All, remembered), flow (cycle time, throughput), and issues CSV (copy or download).
+- **Works with the rest of the app**: an issue counts on its due date, or on its sprint's last day if it has none. Day, Week and Month list those issues with tick boxes and include them in the ring %, the done/not-done chart and the bars; today also shows overdue and in-progress sprint issues. Year lists epics as "(board)" rows. The unfinished-tasks reminder (in the app and phone notifications) names board issues due today.
+- Example project on first use (*Load example project* / *Remove example project*). Board data is in backups, restores and sync (merged item by item between devices).
+- New tests: `board.spec.ts`, plus a server-reminder test. See TESTS.md.
+
 ## 1.6.0 — 2026-12-16
 - **Month plan** (Month tab → *+ Plan January's tasks*): add the tasks for a month with only how often — times a week, times this month, or set days like every Thursday. No dates needed when planning.
 - The month's plan list shows each task, how often, how many done so far, and whether its days are set: *Days not assigned yet*, *Days set in 2 of 5 weeks* (set week by week in the Week tab), or *Days set: every Mon, Wed, Fri*.

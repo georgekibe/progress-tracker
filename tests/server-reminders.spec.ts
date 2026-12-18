@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { plannedFor, dueReminders, localNow } from '../supabase/functions/send-reminders/plan.js';
+import { plannedFor, dueReminders, localNow, issuesDueOn } from '../supabase/functions/send-reminders/plan.js';
 import { openApp, tab, STORE } from './helpers/app';
 
 /* Data shaped like the app's saved data. Week of Mon 30 Nov 2026. */
@@ -131,4 +131,20 @@ test('the one-file Supabase function is built from the shared logic', () => {
   expect(f).toContain('function dueReminders');
   expect(f).toContain("Deno.serve");
   expect(f).not.toMatch(/^export /m);
+});
+
+test('server reminder names Sprint Board issues due today (due date, or the sprint\'s last day)', () => {
+  const issue = (o: any) => ({ type: 'task', status: 'todo', points: 1, due: '', sprint: null, ...o });
+  const d: any = {
+    weeks: {}, done: {}, tasks: [], rules: [],
+    sprints: [{ id: 's1', name: 'S1', start: '2026-12-01', end: '2026-12-05', status: 'active' }],
+    issues: [issue({ id: 'a', key: 'PT-1', summary: 'File taxes', due: '2026-12-05' }),
+             issue({ id: 'b', key: 'PT-2', summary: 'Sprint work', sprint: 's1' }),
+             issue({ id: 'c', key: 'PT-3', summary: 'Finished', due: '2026-12-05', status: 'done' }),
+             issue({ id: 'd', key: 'PT-4', summary: 'Removed', due: '2026-12-05', deleted: true }),
+             issue({ id: 'e', key: 'PT-5', summary: 'Later', due: '2026-12-06' })],
+  };
+  expect(issuesDueOn(d, '2026-12-05')).toEqual(['PT-1 File taxes', 'PT-2 Sprint work']);
+  const r = dueReminders(d, '2026-12-05', 22 * 60);
+  expect(r.find(x => x.kind === 'dayEnd')).toMatchObject({ title: '2 tasks not done today', body: 'Still to do: PT-1 File taxes, PT-2 Sprint work.' });
 });

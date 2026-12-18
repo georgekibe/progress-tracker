@@ -18,6 +18,7 @@ It's one HTML page with no build framework. Data is always saved on the device f
 | **Daily gratitude** | Switch on in Settings: a "Grateful for" list on each day. |
 | **One-off tasks** | Tick "One-off task" when adding a new task to plan it for that week without keeping it in the task list ("Keep it" saves it later). |
 | **Month plan** | Month tab: add a month's tasks with how often only (times a week, times this month, every Thu). Shows which have days set and which don't; assign weekdays or dates later. |
+| **Sprint Board** | Board tab, like Jira: epics with their own dates, issues (story/task/bug) with story points, sprints of any length, board/backlog/epics/reports (burndown, breakdown by status/type/priority/epic, velocity over a chosen number of sprints). Issues show and count in Day, Week, Month and Year on their due date (or their sprint's last day). |
 | **Charts** | Done / Not done / Still to do donut on Day, Week, Month and Year. |
 | **Week plan** | Each week has its own plan. A task gets a count per week (1–7) and is assigned to specific days. You can copy last week's plan forward. |
 | **Scoring** | Done ÷ planned. Four planned days with three done gives 75% for that task. A done day that wasn't planned still counts, up to the weekly count. |
@@ -83,6 +84,7 @@ All tests run on a fixed clock (Saturday 5 Dec 2026, 12:00 Africa/Nairobi), so e
 | `schedules.spec.ts` | Schedules (any-day weekly, set days with end date, daily range, every 2 weeks, monthly, yearly, months filter), one-week changes, remove from week/day, manage tasks (edit/delete schedules, rename, delete task), charts, plan-across-months date range, schedules in backups |
 | `reminders.spec.ts` | Settings defaults and saving, unfinished-tasks and plan-tomorrow banners (times, dismiss, off, schedules), links from notifications, phone notification switch |
 | `server-reminders.spec.ts` | Server reminder logic (planned tasks, timing window, summaries, time zones), app and server agree, service worker push and tap, generated function |
+| `board.spec.ts` | Sprint Board: epics, sprints, issues, points, drag and arrows, backlog, complete sprint, reports (breakdown, velocity count, burndown, CSV), issues in Day/Week/Month/Year, reminders, backup/restore, clean-up, sync merge, phone layout |
 | `layout.spec.ts` | No sideways scroll at 360px in light and dark, dark background, sheet buttons stay on screen |
 
 ## Making a change
@@ -109,6 +111,9 @@ All tests run on a fixed clock (Saturday 5 Dec 2026, 12:00 Africa/Nairobi), so e
   notes: { 'YYYY-MM-DD': { taskId: { text, ok } } },     // reason not done; ok = accepted, half a point
   moves: { 'YYYY-MM-DD': { taskId: { to, done } } },     // moved to another date; done there = settings.movedPct
   grateful: { 'YYYY-MM-DD': [{ id, text }] },
+  epics:   [{ id, key, name, color, status, start, end }],              // Sprint Board (1.7)
+  sprints: [{ id, name, goal, start, end, status, committed, report }],
+  issues:  [{ id, key, type, summary, epic, sprint, status, priority, points, assignee, due, labels, startedOn, doneOn }],
   rules: [...], settings: { reminders, tz, movedPct, gratitude },
   sample: false, v2: 1
 }

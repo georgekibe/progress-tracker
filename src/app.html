@@ -1,4 +1,5 @@
 <title>Progress Tracker</title>
+<meta name="claude:search" content="A personal progress tracker for daily habits and weekly goals, with a Jira-style sprint board. Tick tasks off by day, week, month or year, and plan epics, sprints and story-pointed issues on a kanban board with a backlog. Reports show burndown, velocity, epic progress and flow. Lime and near-black, phone first; like a habit tracker plus a scrum board.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -69,7 +70,7 @@ h1{font:700 clamp(34px,8vw,46px)/1 Outfit,sans-serif;letter-spacing:-.03em;margi
 .okline{font-size:14px;color:var(--mute)}
 .subt{display:inline-flex;align-items:center;gap:8px;font:600 18px/1.1 Outfit,sans-serif;margin:0;color:var(--ink)}
 .subt::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--hot)}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--soft);border-radius:14px;padding:4px;gap:4px;width:100%;max-width:500px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--soft);border-radius:14px;padding:4px;gap:4px;width:100%;max-width:580px}
 .tabs button{border:0;background:none;border-radius:10px;padding:9px 0;font-weight:600;font-size:14px;color:var(--mute)}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .grid{display:grid;gap:20px;padding-bottom:40px}
@@ -246,6 +247,66 @@ mark{background:color-mix(in srgb,var(--lime) 70%,transparent);color:inherit;bor
 .save{background:var(--ink);color:var(--bg)}
 .cancel{background:var(--soft)}
 .del{background:none;color:var(--hot);border:1.5px solid var(--hot)!important}
+@media(max-width:400px){.tabs button{font-size:13px}}
+.grid.wide{grid-template-columns:minmax(0,1fr)!important}.grid.wide .hero{position:static}
+@media(min-width:860px){.grid.wide .hero{display:grid;grid-template-columns:210px minmax(0,1fr);column-gap:28px;align-items:center}.grid.wide .hero .nav{grid-column:1/-1}.grid.wide .ringbox{grid-row:2/span 2;width:200px;margin:10px 0 0}.grid.wide .bars{grid-column:2;grid-row:2;margin-top:0}.grid.wide .today{grid-column:2;grid-row:3}}
+.bnav{margin-bottom:16px}
+.shead,.sbh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}.shead{margin-bottom:12px}
+.shead .sub,.sbh .sub,.epc .sub{font-size:13px;color:var(--mute)}.sbh b{font:600 18px Outfit,sans-serif}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,82%);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-bottom:22px}
+@media(min-width:860px){.cols{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}}
+.col{scroll-snap-align:start;background:var(--soft);border-radius:16px;padding:10px;display:grid;gap:8px;align-content:start;min-height:180px}.col.over{outline:2px dashed var(--hot)}
+.colh{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px;color:var(--mute);padding:2px 4px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:7px;cursor:pointer}
+.card:focus-visible,.irow:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.card .sm,.irow .sm{font-weight:600;overflow-wrap:anywhere;line-height:1.35}
+.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.ik{font-weight:600;font-size:12px;color:var(--mute);white-space:nowrap}
+.ty{width:18px;height:18px;border-radius:5px;display:inline-grid;place-items:center;font:700 11px Inter,sans-serif;color:#fff;flex:none}.ty.story{background:#36b37e}.ty.task{background:#2684ff}.ty.bug{background:#e5493a}
+.pts{min-width:22px;height:20px;padding:0 6px;border-radius:99px;background:var(--soft);color:var(--ink);font-weight:700;font-size:12px;display:inline-grid;place-items:center}
+.ech{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--ec) 18%,var(--bg));color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:start}
+.ech::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ec);flex:none}
+.pick button .ech{background:none;padding:0;color:inherit}
+.pri{font-weight:700;font-size:13px;line-height:1}.pri.highest,.pri.high{color:var(--hot)}.pri.medium{color:#c9a100}.pri.low,.pri.lowest{color:#2684ff}
+.av2{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 11px Inter,sans-serif;display:inline-grid;place-items:center;margin-left:auto;flex:none}
+.mvb{display:flex;justify-content:space-between;gap:6px}
+.mvb button{border:1.5px solid var(--line);background:var(--soft);border-radius:9px;min-height:36px;font-weight:600;padding:0 10px;font-size:13px}.mvb button:disabled{visibility:hidden}
+.irow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+.irow.dn .sm{text-decoration:line-through;color:var(--mute)}
+.ico{display:flex;gap:6px;align-items:center}
+.irt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:600px){.irow{grid-template-columns:auto minmax(0,1fr)}.irt{grid-column:1/-1;justify-content:flex-start}}
+.mv{font:14px Inter,sans-serif;padding:7px 8px;border:1.5px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);max-width:150px;min-height:36px}
+.stp{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.stp.progress{background:color-mix(in srgb,#2684ff 22%,var(--bg))}.stp.review{background:color-mix(in srgb,#6554c0 24%,var(--bg))}.stp.done{background:color-mix(in srgb,#36b37e 26%,var(--bg))}
+.sbox{border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px;margin-bottom:14px}.sbox.act{border:2px solid var(--ink)}
+.sbtn{display:flex;gap:6px;flex-wrap:wrap}
+.sbtn button{border:1.5px solid var(--line);background:var(--soft);border-radius:10px;padding:9px 13px;font-weight:600;font-size:14px;min-height:40px}
+.sbtn button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}.sbtn button:disabled{opacity:.4;cursor:default}
+.epc{width:100%;text-align:left;font:inherit;color:inherit;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px;cursor:pointer;background:var(--bg)}
+.eph{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.otk{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.otk.ok{background:color-mix(in srgb,#36b37e 24%,var(--bg))}.otk.behind{background:color-mix(in srgb,#ff8b00 28%,var(--bg))}.otk.late{background:color-mix(in srgb,var(--hot) 28%,var(--bg))}.otk.done{background:var(--lime);color:var(--on)}
+.road{display:grid;gap:8px;margin-bottom:22px}
+.rrow{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.rrow>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rtrack{position:relative;height:26px;background:var(--soft);border-radius:8px}
+.rbar{position:absolute;top:3px;bottom:3px;border-radius:6px;background:var(--ec);overflow:hidden}.rbar u{position:absolute;left:0;top:0;bottom:0;background:rgba(0,0,0,.3)}
+.rnow{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--hot)}
+.raxis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.rtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-bottom:14px}
+.rtiles div{background:var(--soft);border-radius:14px;padding:10px 12px;display:grid;gap:2px}.rtiles b{font:600 26px/1.1 Outfit,sans-serif}.rtiles span{font-size:13px;color:var(--mute)}
+#burn{width:100%;min-height:210px;overflow:hidden}#burn text{font:12px Inter,sans-serif;fill:var(--mute)}#burn .gl{stroke:var(--line)}
+#burn .bi{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:6 5}#burn .ba{fill:none;stroke:var(--hot);stroke-width:3;stroke-linejoin:round}#burn .bd{fill:var(--hot)}
+.blg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0 22px}.blg i{display:inline-block;width:18px;height:0;border-top:3px solid var(--hot);vertical-align:middle;margin-right:6px}.blg i.id{border-top:2px dashed var(--mute)}
+.hb{display:grid;gap:10px;margin-bottom:22px}
+.hbr{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.hbr>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbt{display:grid;gap:3px}.hbt i{display:block;height:10px;border-radius:5px;background:var(--ink);min-width:2px}.hbt i.c{background:color-mix(in srgb,var(--mute) 40%,transparent)}
+.hbr b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.bkh{font:600 16px Outfit,sans-serif;margin:4px 0 8px}
+.cpick{display:flex;gap:10px;flex-wrap:wrap}.cpick button{width:36px;height:36px;border-radius:50%;border:0;padding:0}.cpick button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.sheet textarea.prose{font:16px/1.45 Inter,sans-serif}
 @media(prefers-reduced-motion:reduce){.ringbox .pr,.chk svg{transition:none}.pop{animation:none}}
 </style>
 
@@ -253,7 +314,7 @@ mark{background:color-mix(in srgb,var(--lime) 70%,transparent);color:inherit;bor
   <header>
     <div class="toprow"><div class="brand"><h1>Progress Tracker</h1><p class="subt" id="subt">Daily Wins</p></div><div class="topbtns"><button class="gear" id="gear" aria-label="Settings">Settings</button><button class="acct" id="acct" hidden aria-label="Account"></button></div></div>
     <div class="tabs" role="group" aria-label="View">
-      <button data-v="day">Day</button><button data-v="week">Week</button><button data-v="month">Month</button><button data-v="year">Year</button><button data-v="tasks">Tasks</button>
+      <button data-v="day">Day</button><button data-v="week">Week</button><button data-v="month">Month</button><button data-v="year">Year</button><button data-v="tasks">Tasks</button><button data-v="board">Board</button>
     </div>
   </header>
   <div id="banners"></div>
@@ -294,11 +355,11 @@ let who=null;try{who=JSON.parse(localStorage.getItem(KEY+'.who'))}catch(e){}
 if(!HAS_BACKEND)who=null;
 let SK=who?KEY+':'+who.id:KEY;
 let state=null;
-const blank=()=>({weeks:{},done:{},tasks:[],rules:[],notes:{},moves:{},grateful:{},sample:false,v2:1});
+const blank=()=>({weeks:{},done:{},tasks:[],rules:[],notes:{},moves:{},grateful:{},epics:[],sprints:[],issues:[],sample:false,v2:1});
 function save(bump=true){if(bump)state.updatedAt=Math.max(Date.now(),(state.updatedAt||0)+1);
   try{localStorage.setItem(SK,JSON.stringify(state));if(!state.sample)localStorage.setItem(SK+'.tasks',JSON.stringify(state.tasks))}catch(e){}
   if(bump)schedulePush()}
-function normalize(d){const x={weeks:d.weeks||{},done:d.done||{},tasks:d.tasks||[],rules:d.rules||[],notes:d.notes||{},moves:d.moves||{},grateful:d.grateful||{},settings:d.settings||{},sample:!!d.sample,v2:d.v2||0,updatedAt:d.updatedAt||0};return x}
+function normalize(d){const x={weeks:d.weeks||{},done:d.done||{},tasks:d.tasks||[],rules:d.rules||[],epics:d.epics||[],sprints:d.sprints||[],issues:d.issues||[],notes:d.notes||{},moves:d.moves||{},grateful:d.grateful||{},settings:d.settings||{},sample:!!d.sample,v2:d.v2||0,updatedAt:d.updatedAt||0};return x}
 
 function seed(){
   const goals=[
@@ -327,7 +388,7 @@ function fill(){
 function loadState(){let s0=null;try{s0=JSON.parse(localStorage.getItem(SK))}catch(e){}
   state=s0&&s0.weeks?s0:(SK===KEY?seed():blank());
   /* the task list lives for the life of the app: merge in the backup copy and every task ever planned */
-  if(!state.tasks)state.tasks=[];if(!state.rules)state.rules=[];['notes','moves','grateful'].forEach(k=>{if(!state[k])state[k]={}});
+  if(!state.tasks)state.tasks=[];if(!state.rules)state.rules=[];['epics','sprints','issues'].forEach(f=>{if(!Array.isArray(state[f]))state[f]=[]});['notes','moves','grateful'].forEach(k=>{if(!state[k])state[k]={}});
   try{(JSON.parse(localStorage.getItem(SK+'.tasks'))||[]).forEach(t=>{if(!state.tasks.some(x=>x.id===t.id))state.tasks.push(t)})}catch(e){}
   Object.values(state.weeks).forEach(a=>a.forEach(g=>{if(!state.tasks.some(x=>x.id===g.id))state.tasks.push({id:g.id,name:g.name})}));
   if(!state.v2){fill();state.v2=1}save(false)}
@@ -415,12 +476,12 @@ const gratOn=()=>!!(state.settings||{}).gratitude;
 function weekStats(m){
   const gs=goalsFor(m);let got=0,total=0;
   const per=gs.map(g=>{let c=0;for(let i=0;i<7;i++)c+=credit(add(m,i),g.id);c=r2(c);if(g.target){got+=Math.min(c,g.target);total+=g.target}return {g,c}});
-  return {got:r2(got),total,per};
+  const iw=issueRange(m,add(m,6));got+=iw.filter(x=>x.status==='done').length;total+=iw.length;return {got:r2(got),total,per,iw};
 }
 function dayStats(d){
   const gs=goalsFor(mon(d)),w=wd(d);
   const items=gs.filter(g=>g.days.includes(w)||isDone(d,g.id));
-  return {got:r2(items.reduce((a,g)=>a+credit(d,g.id),0)),total:items.length};
+  const iss=dueOn(key(d));return {got:r2(items.reduce((a,g)=>a+credit(d,g.id),0)+iss.filter(x=>x.status==='done').length),total:items.length+iss.length};
 }
 function weeksIn(y,m){
   const out=[],end=mon(today());let d=new Date(y,m==null?0:m,1,12);
@@ -457,7 +518,8 @@ function monthAgg(y,mo){const t=today(),out={got:0,total:0,planned:0,tasks:{}};
       flex(g.id,g.name,g.target,Math.min(c,g.target),add(m,6)<t,m<=t,`${g.target} time${g.target===1?'':'s'} a week, any day`)})}
   const a0=new Date(y,mo,1,12),b0=new Date(y,mo+1,0,12);
   periodRuleItems('monthly',a0,b0).forEach(x=>flex(x.id,x.name,x.target,x.c,x.last<t,x.first<=t,`${x.target} time${x.target===1?'':'s'} this month`));
-  out.got=r2(out.got);Object.values(out.tasks).forEach(it=>it.done=r2(it.done));return out}
+  out.got=r2(out.got);Object.values(out.tasks).forEach(it=>it.done=r2(it.done));const ia=issueAgg(a0,b0);out.got+=ia.got;out.total+=ia.total;out.planned+=ia.planned;out.issues=ia.list;
+  return out}
 function recur(it,y,mo){const extra=it.labels?[...it.labels].join(', '):'';if(!it.dates.length)return extra||'no days';const c={};it.dates.forEach(d=>c[wd(d)]=(c[wd(d)]||0)+1);
   const inMonth=w=>{let n=0;for(let d=new Date(y,mo,1,12);d.getMonth()===mo;d=add(d,1))if(wd(d)===w)n++;return n};
   const ks=Object.keys(c).map(Number).sort();if(!ks.length)return 'no days';
@@ -472,7 +534,7 @@ function bindBrk(){document.querySelectorAll('.brow').forEach(b=>b.onclick=()=>{
 function weekCounts(m){const t=today();let done=0,missed=0,todo=0;
   goalsFor(m).forEach(g=>{if(!g.target)return;let c=0;for(let i=0;i<7;i++)c+=credit(add(m,i),g.id);const dn=Math.min(r2(c),g.target),rem=r2(g.target-dn);done+=dn;
     if(add(m,6)<t){missed+=rem;return}const open=g.days.filter(i=>add(m,i)>=t&&!credit(add(m,i),g.id)).length+Math.max(0,g.target-g.days.length);const td=Math.min(rem,open);todo+=td;missed+=rem-td});
-  return {done:r2(done),missed:r2(missed),todo:r2(todo)}}
+  issueRange(m,add(m,6)).forEach(x=>{if(x.status==='done')done++;else if(issueDue(x)<key(t))missed++;else todo++});return {done:r2(done),missed:r2(missed),todo:r2(todo)}}
 function chart(c,label){const tot=c.done+c.missed+c.todo;if(!tot)return '';const R=40,L=2*Math.PI*R;let off=0;
   const seg=(v,cls)=>{if(!v)return '';const len=L*v/tot,s1=`<circle class="${cls}" r="${R}" cx="50" cy="50" stroke-dasharray="${len} ${L-len}" stroke-dashoffset="${-off}"/>`;off+=len;return s1};
   return `<div class="chart" id="chart" aria-label="${esc(label)}: ${c.done} done, ${c.missed} not done, ${c.todo} still to do"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="c-bg" r="${R}" cx="50" cy="50"/>${seg(c.done,'c-done')}${seg(c.missed,'c-miss')}${seg(c.todo,'c-todo')}</svg>
@@ -486,9 +548,10 @@ try{view=localStorage.getItem(KEY+'.view')||'day'}catch(e){}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{view=b.dataset.v;taskId=null;try{localStorage.setItem(KEY+'.view',view)}catch(e){}render()});
 document.getElementById('prev').onclick=()=>shift(-1);
 document.getElementById('next').onclick=()=>shift(1);
-document.getElementById('fab').onclick=()=>addSheet(mon(cur));
-document.getElementById('today').onclick=()=>{cur=today();render()};
+document.getElementById('fab').onclick=()=>view==='board'?issueSheet():addSheet(mon(cur));
+document.getElementById('today').onclick=()=>{cur=today();bsel=null;render()};
 function shift(n){
+  if(view==='board'){const all=sprints(),s=selSprint();if(!all.length)return;bsel=all[Math.max(0,Math.min(all.length-1,all.indexOf(s)+n))].id;render();return}
   if(view==='day')cur=add(cur,n);else if(view==='week'||view==='tasks')cur=add(cur,7*n);
   else if(view==='month')cur=new Date(cur.getFullYear(),cur.getMonth()+n,1,12);
   else cur=new Date(cur.getFullYear()+n,0,1,12);render();
@@ -507,11 +570,12 @@ function bars(items,cols){
 const check='<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 function render(){
+  fixAgile();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
   if(view==='tasks'&&!liveTasks().some(x=>x.id===taskId))taskId=null;
-  document.getElementById('subt').textContent={day:'Daily Wins',week:'Weekly Wins',month:'Monthly Wins',year:'Yearly Wins',tasks:taskId?'Task Details':'All Tasks'}[view];
+  document.getElementById('subt').textContent={day:'Daily Wins',week:'Weekly Wins',month:'Monthly Wins',year:'Yearly Wins',tasks:taskId?'Task Details':'All Tasks',board:'Sprint Board'}[view];
   const t=today(),main=document.getElementById('main'),title=document.getElementById('ptitle');
-  let isNow=true;BRK=[];
+  let isNow=true;BRK=[];document.querySelector('.grid').classList.toggle('wide',view==='board');document.getElementById('fab').textContent=view==='board'?'+ Create issue':'+ Add task';main.onclick=main.onchange=main.onkeydown=null;
   if(view==='day'){
     const m=mon(cur),ds=dayStats(cur);isNow=key(cur)===key(t);
     title.textContent=(isNow?'Today, ':'')+`${DN[wd(cur)]} ${cur.getDate()} ${MN[cur.getMonth()]}`;
@@ -559,7 +623,7 @@ function render(){
       document.getElementById('gr-add').onclick=gadd;gi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gadd()}}}
     main.querySelectorAll('.chk:not(.mchk)').forEach(b=>b.onclick=()=>{if(cur>t)return;const id=b.dataset.id,was=isDone(cur,id);toggle(cur,id);if(!was){const n=main.querySelector(`.chk[data-id="${id}"]`);if(n){n.classList.add('pop');document.getElementById('rpct').classList.add('pop');setTimeout(()=>document.getElementById('rpct').classList.remove('pop'),400)}}});
   }
-  if(view==='day'){const lx=document.getElementById('logx');if(lx)lx.onclick=()=>logSheet(cur)}
+  if(view==='day'){const lx=document.getElementById('logx');if(lx)lx.onclick=()=>logSheet(cur);daySprint(main,cur)}
   else if(view==='week'){
     const m=mon(cur),s=weekStats(m);isNow=key(m)===key(mon(t));const e=add(m,6);
     title.textContent=`${m.getDate()} ${MN[m.getMonth()]} – ${e.getDate()} ${MN[e.getMonth()]}`;
@@ -611,6 +675,7 @@ function render(){
       save();render()});
     main.querySelectorAll('.keep').forEach(b=>b.onclick=()=>{const tk=state.tasks.find(x=>x.id===b.dataset.id);if(tk){delete tk.temp;save();render();toast(`${tk.name} kept in your task list`)}});
     main.querySelectorAll('.rm').forEach(b=>b.onclick=()=>{if(b.dataset.sure)upd(()=>removeFromWeek(m,b.dataset.id));else{b.dataset.sure=1;b.textContent='Tap again to remove'}});
+    issueBlock(main,s.iw||[],'Board issues this week','count toward the week',false);
   }
   else if(view==='month'){
     const y=cur.getFullYear(),mo=cur.getMonth(),A=monthAgg(y,mo);isNow=y===t.getFullYear()&&mo===t.getMonth();
@@ -632,6 +697,7 @@ function render(){
       <div class="sub">${it.past?`${it.done} of ${it.past} done so far`:'starts later this month'}${it.extra?` · ${it.extra} extra`:''}</div>
       <div class="mdots">${it.dates.map(d=>{const cr=credit(d,it.id);return `<i class="${cr>=1?'on':cr>0?'half':d<=t?'miss':''}" title="${d.getDate()} ${MN[mo]}">${d.getDate()}</i>`}).join('')}</div></div>
       <div class="pct">${it.past?P(it.done,it.past)+'%':'–'}</div></button>`}).join('')||'<div class="empty">Nothing planned this month yet. Use the button above, or plan weeks in the Week tab.</div>'}</div>`;
+    issueBlock(main,A.issues||[],'Board issues in '+MFULL[mo],'count toward this month',false);
     main.insertAdjacentHTML('beforeend',breakdown('Week by week',`days in ${MFULL[mo]} only`,wks.map(m=>{let got=0,tot=0,pl=0;
       for(let i=0;i<7;i++){const d=add(m,i);if(d.getMonth()!==mo)continue;const ds=dayStats(d);pl+=ds.total;if(d<=t){got+=ds.got;tot+=ds.total}}
       const days=[...Array(7)].map((_,i)=>add(m,i)).filter(d=>d.getMonth()===mo),lo=days[0],hi=days[days.length-1];
@@ -702,6 +768,17 @@ function render(){
     const rw=$('rmw');if(rw)rw.onclick=()=>{if(rw.dataset.sure){removeFromWeek(m,tk.id);save();render()}else{rw.dataset.sure=1;rw.textContent='Tap again to remove'}};
     main.querySelectorAll('.hrow').forEach(b=>b.onclick=()=>{cur=parse(b.dataset.w);render();window.scrollTo(0,0)});
   }
+  else if(view==='board'){
+    if(bfilter&&!epicOf(bfilter))bfilter='';
+    const s=selSprint();isNow=!bsel;
+    if(s){const sd=sprintData(s),ds=sDays(s),k=Math.max(1,Math.ceil(ds.length/14)),pk=ds.filter((d,i)=>i%k===0||i===ds.length-1);
+      title.textContent=s.name;
+      ring(P(sd.done,sd.scope),sd.scope?`${sd.done} of ${sd.scope} pts · ${leftTxt(s)}`:`No points yet · ${leftTxt(s)}`);
+      bars(pk.map(d=>({label:ds.length<=7?DN[wd(d)].slice(0,2):String(d.getDate()),p:P(doneBy(sd,d),sd.scope),fut:s.status==='planned'||(s.status==='active'&&d>t),sel:key(d)===key(t)})),pk.length)}
+    else{title.textContent='Sprint board';ring(0,'No sprints yet');bars([],1)}
+    main.innerHTML=`<div class='pick bnav' role='group' aria-label='Board view'>${BV.map(([v,n])=>`<button type='button' data-b='${v}' aria-pressed='${bview===v}'>${n}</button>`).join('')}</div>`+({board:boardCols,backlog:backlogView,epics:epicsView,reports:reportsView}[bview]||boardCols)(s);
+    bindBoard();
+  }
   else{
     const y=cur.getFullYear(),ms=MN.map((_,i)=>monthAgg(y,i));isNow=y===t.getFullYear();
     const yr=periodRuleItems('yearly',new Date(y,0,1,12),new Date(y,11,31,12));let yg=0,yt=0,yp=0;
@@ -712,6 +789,7 @@ function render(){
     bars(MN.map((n,i)=>({label:n.slice(0,1),p:P(ms[i].got,ms[i].total),fut:new Date(y,i,1)>t,go:()=>{cur=new Date(y,i,1,12);view='month'}})),12);
     const by={};ms.forEach(m1=>Object.values(m1.tasks).forEach(it=>{const b1=by[it.id]||(by[it.id]={name:it.name,got:0,total:0});b1.got+=it.done;b1.total+=it.past}));
     yr.forEach(x=>{const b1=by[x.id]||(by[x.id]={name:x.name,got:0,total:0});if(x.last<t){b1.total+=x.target;b1.got+=x.c}else if(x.first<=t){b1.total+=x.c;b1.got+=x.c}});
+    ms.forEach(m1=>(m1.issues||[]).forEach(x=>{const e=epicOf(x.epic),k1='ep:'+(e?e.id:''),b1=by[k1]||(by[k1]={name:(e?e.name:'No epic')+' (board)',got:0,total:0});if(x.status==='done'){b1.got++;b1.total++}else if(issueDue(x)<=key(t))b1.total++}));
     main.innerHTML=chart({done:got,missed:tot-got,todo:plan-tot},String(y))+breakdown('Month by month','tap a month to open it',ms.map((m1,i)=>{const fut=new Date(y,i,1,12)>t;
       return {label:MFULL[i],sub:m1.total?`${m1.got} of ${m1.total} done${m1.planned>m1.total?` · ${m1.planned-m1.total} still to come`:''}`:m1.planned?`${m1.planned} planned, upcoming`:'Nothing planned',got:m1.got,total:m1.total,fut,cur:y===t.getFullYear()&&i===t.getMonth(),go:()=>{cur=new Date(y,i,1,12);view='month'}}}))+
       totals({goals:Object.values(by).filter(g=>g.total)},'Planned days so far this year');
@@ -742,7 +820,7 @@ function csv(){
     rows.push([key(d),DN[wd(d)],key(m),g.name,g.target,g.days.includes(wd(d))?'yes':'no',isDone(d,g.id)?'yes':'no',r2(credit(d,g.id)),n?n.text:'',n?(n.ok?'yes':'no'):'',mv?mv.to:'',mv?(mv.done?'yes':'no'):''])})}
   return rows.map(r=>r.map(v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v).join(',')).join('\n');
 }
-function backup(){return JSON.stringify({app:'progress-tracker',version:2,exported:new Date().toISOString(),data:{weeks:state.weeks,done:state.done,tasks:state.tasks,rules:state.rules||[],notes:state.notes||{},moves:state.moves||{},grateful:state.grateful||{},settings:state.settings||{}}})}
+function backup(){return JSON.stringify({app:'progress-tracker',version:2,exported:new Date().toISOString(),data:{weeks:state.weeks,done:state.done,tasks:state.tasks,rules:state.rules||[],notes:state.notes||{},moves:state.moves||{},grateful:state.grateful||{},settings:state.settings||{},epics:state.epics||[],sprints:state.sprints||[],issues:state.issues||[]}})}
 function fileOut(txt,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function wipe(){state=blank();try{localStorage.removeItem(SK+'.tasks')}catch(e){}save();cur=today();render()}
 function showText(txt){const box=document.getElementById('sheet');
@@ -755,7 +833,7 @@ function splitCSV(txt){const rows=[];let row=[],f='',q=false;for(let i=0;i<txt.l
 /* turn pasted text (a backup, or the CSV export) into data */
 function readImport(txt){txt=txt.trim().replace(/^﻿/,'');if(!txt)throw new Error('Nothing to import yet.');
   if(txt[0]==='{'){let o;try{o=JSON.parse(txt)}catch(e){throw new Error('That backup text is incomplete or damaged. Copy it again in full.')}
-    const d=o.data||o;if(!d.weeks||!d.done)throw new Error('That is not a Progress Tracker backup.');return {weeks:d.weeks,done:d.done,tasks:d.tasks||[],rules:d.rules||[],notes:d.notes||{},moves:d.moves||{},grateful:d.grateful||{},settings:d.settings||{},kind:'backup'}}
+    const d=o.data||o;if(!d.weeks||!d.done)throw new Error('That is not a Progress Tracker backup.');return {weeks:d.weeks,done:d.done,tasks:d.tasks||[],rules:d.rules||[],notes:d.notes||{},moves:d.moves||{},grateful:d.grateful||{},settings:d.settings||{},epics:d.epics||[],sprints:d.sprints||[],issues:d.issues||[],kind:'backup'}}
   const rows=splitCSV(txt),h=rows.shift()||[];const ix=n=>h.indexOf(n);
   if(ix('date')<0||ix('goal')<0||ix('week_start')<0)throw new Error('That text is not a backup or a Progress Tracker CSV.');
   const out={weeks:{},done:{},tasks:[],rules:[],notes:{},moves:{},kind:'csv'},byName={};const col=(r,n)=>ix(n)<0?'':(r[ix(n)]||'');
@@ -782,7 +860,7 @@ function importSheet(){const box=document.getElementById('sheet');let parsed=nul
   $('ifile').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('itxt').value=rd.result;check()};rd.readAsText(f)};
   $('icx').onclick=close;$('bg').onclick=e=>{if(e.target.id==='bg')close()};
   $('igo').onclick=()=>{if(!parsed)return;const g=$('igo');if(!g.dataset.sure){g.dataset.sure=1;g.textContent='Tap again to replace';return}
-    state={weeks:parsed.weeks,done:parsed.done,tasks:parsed.tasks,rules:parsed.rules||[],notes:parsed.notes||{},moves:parsed.moves||{},grateful:parsed.grateful||{},settings:parsed.settings||state.settings||{},sample:false,v2:1};save();close();cur=today();render();
+    state={weeks:parsed.weeks,done:parsed.done,tasks:parsed.tasks,rules:parsed.rules||[],notes:parsed.notes||{},moves:parsed.moves||{},grateful:parsed.grateful||{},settings:parsed.settings||state.settings||{},epics:parsed.epics||state.epics||[],sprints:parsed.sprints||state.sprints||[],issues:parsed.issues||state.issues||[],sample:false,v2:1};save();close();cur=today();render();
     document.getElementById('expmsg').textContent='Restored from your backup.'};
 }
 function download(){
@@ -1033,6 +1111,282 @@ function editor(m,id){
   const close=()=>box.innerHTML='';
   draw();
 }
+/* ---------- sprint board: epics, sprints, issues and story points, like Jira ----------
+   issue {id,key,type,summary,desc,epic,sprint,status,priority,points,assignee,due,labels,created,updated,sprintAt,startedOn,doneOn,resolved}
+   epic {id,key,name,summary,color,status,start,end} · sprint {id,name,goal,start,end,status: planned|active|closed,committed,report}
+   A closed sprint keeps a snapshot (report.items), so its numbers stay put after open issues move on. */
+const ST=['todo','progress','review','done'],STN={todo:'To do',progress:'In progress',review:'In review',done:'Done'};
+const SSN={planned:'Planned',active:'Active',closed:'Closed'};
+const TYPES={story:'Story',task:'Task',bug:'Bug'};
+const PRI=['highest','high','medium','low','lowest'],PRIN={highest:'Highest',high:'High',medium:'Medium',low:'Low',lowest:'Lowest'},PRIA={highest:'⇈',high:'↑',medium:'=',low:'↓',lowest:'⇊'};
+const PTS=[0,1,2,3,5,8,13,21];
+const ECOL=['#6554c0','#00a3bf','#ff8b00','#36b37e','#e5493a','#2684ff','#c9a100','#d6519b'];
+const BV=[['board','Board'],['backlog','Backlog'],['epics','Epics'],['reports','Reports']];
+const epics=()=>(state.epics||[]).filter(x=>!x.deleted);
+const sprints=()=>(state.sprints||[]).filter(x=>!x.deleted).sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:0);
+const issues=()=>(state.issues||[]).filter(x=>!x.deleted);
+const keyNum=x=>+String(x.key||'').split('-')[1]||0;
+function nextKey(){let n=0;[...(state.epics||[]),...(state.issues||[])].forEach(x=>{n=Math.max(n,keyNum(x))});return 'PT-'+(n+1)}
+const sp=x=>+x.points||0,sumPts=a=>a.reduce((s,x)=>s+sp(x),0);
+const epicOf=id=>id?epics().find(e=>e.id===id):null,sprintOf=id=>id?sprints().find(s=>s.id===id):null;
+const activeSprint=()=>sprints().find(s=>s.status==='active');
+const sprintIssues=s=>issues().filter(x=>x.sprint===s.id),epicIssues=e=>issues().filter(x=>x.epic===e.id);
+const hasAgile=()=>!!(issues().length||epics().length||sprints().length);
+const byRank=(a,b)=>PRI.indexOf(a.priority)-PRI.indexOf(b.priority)||keyNum(a)-keyNum(b);
+const fmtS=k=>{const d=parse(k);return `${d.getDate()} ${MN[d.getMonth()]}`};
+const isDay=k=>typeof k==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(k);
+let bview='board',bsel=null,bfilter='',burnData=null,vN=6,bsc='all';
+try{bview=localStorage.getItem(KEY+'.bview')||'board';const v0=localStorage.getItem(KEY+'.vn');if(v0!==null&&!isNaN(+v0))vN=+v0}catch(e){}
+function selSprint(){const all=sprints();return all.find(s=>s.id===bsel)||activeSprint()||all.find(s=>s.status==='planned')||all[all.length-1]||null}
+function sDays(s){const out=[];for(let d=parse(s.start),e=parse(s.end);d<=e&&out.length<400;d=add(d,1))out.push(d);return out}
+function setStatus(x,st){if(x.status===st)return;x.status=st;x.updated=Date.now();if(st!=='todo'&&!x.startedOn)x.startedOn=key(today());
+  if(st==='done'){x.doneOn=key(today());x.resolved=Date.now()}else{delete x.doneOn;delete x.resolved}}
+function newIssue(o){const x={id:uid(),key:nextKey(),type:'task',summary:'',desc:'',epic:null,sprint:null,status:'todo',priority:'medium',points:0,assignee:'',due:'',labels:'',created:Date.now(),updated:Date.now(),...o};
+  if(x.sprint)x.sprintAt=key(today());if(x.status!=='todo')x.startedOn=key(today());if(x.status==='done'){x.doneOn=key(today());x.resolved=Date.now()}state.issues.push(x);return x}
+function sprintData(s){const closed=s.status==='closed'&&s.report;
+  const list=closed?s.report.items:sprintIssues(s).map(x=>({id:x.id,points:sp(x),doneOn:x.status==='done'?x.doneOn||key(today()):null,sprintAt:x.sprintAt}));
+  const scope=sumPts(list),done=sumPts(list.filter(x=>x.doneOn)),committed=s.status==='planned'?scope:(s.committed!=null?s.committed:scope);
+  const added=s.status==='planned'?0:sumPts(list.filter(x=>x.sprintAt&&x.sprintAt>s.start));
+  return {list,scope,done,committed,added,left:scope-done}}
+const doneBy=(sd,d)=>sumPts(sd.list.filter(x=>x.doneOn&&x.doneOn<=key(d)));
+const leftTxt=s=>{const n=Math.round((parse(s.end)-today())/864e5);return s.status==='closed'?'closed':s.status==='planned'?'not started':n>0?`${n} day${n===1?'':'s'} left`:n===0?'last day':'past its end date'};
+function track(e,a){const tot=sumPts(a),dn=sumPts(a.filter(x=>x.status==='done'));if(e.status==='done'||(a.length&&a.every(x=>x.status==='done')))return ['done','Done'];if(!e.start||!e.end)return null;
+  const t=today(),s0=parse(e.start),e0=parse(e.end);if(t>e0)return ['late','Overdue'];if(t<s0)return ['ok','Not started'];
+  const tp=(t-s0)/((e0-s0)||1)*100,pp=tot?dn/tot*100:0;return pp+10>=tp?['ok','On track']:['behind','Behind']}
+/* keep imported or synced data in a shape the board can draw */
+function fixAgile(){['epics','sprints','issues'].forEach(f=>{if(!Array.isArray(state[f]))state[f]=[]});
+  if(state.sample&&!state.epics.length&&!state.sprints.length&&!state.issues.length){Object.assign(state,agileSample());save(false)}
+  state.epics.forEach(e=>{if(!/^#[0-9a-f]{6}$/i.test(e.color))e.color=ECOL[0];if(!['todo','progress','done'].includes(e.status))e.status='todo';e.name=String(e.name||'Epic');if(!isDay(e.start))e.start='';if(!isDay(e.end))e.end=''});
+  state.sprints.forEach(s=>{if(!SSN[s.status])s.status='planned';if(!isDay(s.start))s.start=key(today());if(!isDay(s.end)||s.end<s.start)s.end=s.start;s.name=String(s.name||'Sprint')});
+  state.issues.forEach(x=>{if(!TYPES[x.type])x.type='task';if(!STN[x.status])x.status='todo';if(!PRIN[x.priority])x.priority='medium';x.summary=String(x.summary||'');if(x.due&&!isDay(x.due))x.due=''});
+  const seen=new Set();[...state.epics,...state.issues].forEach(x=>{if(!x.key||seen.has(x.key))x.key=nextKey();seen.add(x.key)})}
+/* small pieces */
+const tyB=x=>`<span class='ty ${x.type}' title='${TYPES[x.type]}'>${TYPES[x.type][0]}</span>`;
+const priB=x=>`<span class='pri ${x.priority}' title='${PRIN[x.priority]} priority' aria-label='${PRIN[x.priority]} priority'>${PRIA[x.priority]}</span>`;
+const epB=id=>{const e=epicOf(id);return e?`<span class='ech' style='--ec:${e.color}'>${esc(e.name)}</span>`:''};
+const avB=x=>x.assignee&&x.assignee.trim()?`<span class='av2' title='${esc(x.assignee)}'>${esc(x.assignee.trim()[0].toUpperCase())}</span>`:'';
+const mvOpts=x=>`<option value=''>Backlog</option>`+sprints().filter(s=>s.status!=='closed'||s.id===x.sprint).map(s=>`<option value='${s.id}'${x.sprint===s.id?' selected':''}>${esc(s.name)}</option>`).join('');
+function card(x){const i=ST.indexOf(x.status),t=key(today());
+  return `<div class='card' draggable='true' data-open='${x.id}' tabindex='0' role='button' aria-label='${esc(x.key+': '+x.summary)}'><div class='sm'>${esc(x.summary)}</div>${epB(x.epic)}<div class='meta'>${tyB(x)}<span class='ik'>${esc(x.key)}</span>${priB(x)}<span class='pts' title='Story points'>${sp(x)}</span>${x.due?`<span${x.due<t&&x.status!=='done'?` style='color:var(--hot);font-weight:600'`:''}>Due ${fmtS(x.due)}</span>`:''}${avB(x)}</div><div class='mvb'><button type='button' data-mv='${x.id}' data-d='-1'${i===0?' disabled':''}>‹ ${i>0?STN[ST[i-1]]:''}</button><button type='button' data-mv='${x.id}' data-d='1'${i===ST.length-1?' disabled':''}>${i<ST.length-1?STN[ST[i+1]]:''} ›</button></div></div>`}
+function irow(x,lite){return `<div class='irow${x.status==='done'?' dn':''}' data-open='${x.id}' tabindex='0' role='button'><div class='ico'>${tyB(x)}${priB(x)}</div><div><div class='sm'>${esc(x.summary)}</div><div class='meta'><span class='ik'>${esc(x.key)}</span>${epB(x.epic)}${x.due?`<span>Due ${fmtS(x.due)}</span>`:''}${avB(x)}</div></div><div class='irt'><span class='stp ${x.status}'>${STN[x.status]}</span><span class='pts' title='Story points'>${sp(x)}</span>${lite?'':`<select class='mv' data-id='${x.id}' aria-label='Move ${esc(x.key)} to'>${mvOpts(x)}</select>`}</div></div>`}
+const epicFilter=()=>epics().length?`<div class='pick' style='margin-bottom:12px' role='group' aria-label='Filter by epic'><button type='button' data-ef='' aria-pressed='${!bfilter}'>All epics</button>${epics().map(e=>`<button type='button' data-ef='${e.id}' aria-pressed='${bfilter===e.id}'><span class='ech' style='--ec:${e.color}'>${esc(e.name)}</span></button>`).join('')}</div>`:'';
+function sprintBtns(s){const act=activeSprint();
+  if(s.status==='closed')return `<button type='button' data-srep='${s.id}'>View report</button>`;
+  return (s.status==='planned'?`<button type='button' class='go' data-sstart='${s.id}'${act?` disabled title='Complete ${esc(act.name)} first'`:''}>Start sprint</button>`:`<button type='button' class='go' data-sdone='${s.id}'>Complete sprint</button>`)+`<button type='button' data-sedit='${s.id}'>Edit</button>`}
+const emptyBoard=()=>`<div class='empty'>No sprints yet. A sprint is a set stretch of time, like 2 weeks, where you commit to a group of issues and move them across the board.<div class='sbtn' style='margin-top:12px'><button type='button' class='go' data-newsprint>+ Create sprint</button><button type='button' data-newepic>+ Create epic</button>${hasAgile()?'':`<button type='button' data-sample>Load example project</button>`}</div></div>`;
+/* Board: the selected sprint as kanban columns */
+function boardCols(s){if(!s)return emptyBoard();const list=sprintIssues(s).filter(x=>!bfilter||x.epic===bfilter);
+  return `<div class='shead'><div><h2 style='margin:0 0 2px'>${esc(s.name)} <span>${SSN[s.status]} · ${leftTxt(s)}</span></h2><div class='sub'>${fmtD(s.start)} – ${fmtD(s.end)}${s.goal?' · Goal: '+esc(s.goal):''}</div></div><div class='sbtn'>${sprintBtns(s)}</div></div>${epicFilter()}
+  <div class='cols'>${ST.map(st=>{const a=list.filter(x=>x.status===st).sort(byRank);return `<div class='col' data-col='${st}'><div class='colh'><span>${STN[st]}</span><span>${a.length} · ${sumPts(a)} pts</span></div>${a.map(card).join('')}${st==='todo'&&s.status!=='closed'?`<button type='button' class='add' data-newissue='${s.id}'>+ Create issue</button>`:''}</div>`}).join('')}</div>`}
+/* Backlog: open sprints, then everything not in a sprint */
+function backlogView(){const ss=sprints(),open=ss.filter(s=>s.status!=='closed'),closed=ss.filter(s=>s.status==='closed').reverse(),fe=x=>!bfilter||x.epic===bfilter,bl=issues().filter(x=>!sprintOf(x.sprint)).filter(fe).sort(byRank);
+  const box=s=>{const a=sprintIssues(s).filter(fe).sort(byRank);return `<div class='sbox${s.status==='active'?' act':''}'><div class='sbh'><div><b>${esc(s.name)}</b> <span class='stp${s.status==='active'?' progress':''}'>${SSN[s.status]}</span><div class='sub'>${fmtD(s.start)} – ${fmtD(s.end)} · ${sDays(s).length} days · ${a.length} issue${a.length===1?'':'s'} · ${sumPts(a)} pts${s.goal?' · '+esc(s.goal):''}</div></div><div class='sbtn'>${sprintBtns(s)}</div></div><div class='list' style='margin:0'>${a.map(x=>irow(x)).join('')||`<div class='empty'>Nothing here yet. Use the menu on a backlog issue to move it into this sprint.</div>`}</div><button type='button' class='linkb left' data-newissue='${s.id}'>+ Create issue in ${esc(s.name)}</button></div>`};
+  return `<div class='sbtn' style='margin-bottom:14px'><button type='button' class='go' data-newsprint>+ Create sprint</button><button type='button' data-newepic>+ Create epic</button>${hasAgile()?'':`<button type='button' data-sample>Load example project</button>`}</div>`+epicFilter()+open.map(box).join('')+
+  `<div class='sbox'><div class='sbh'><div><b>Backlog</b><div class='sub'>${bl.length} issue${bl.length===1?'':'s'} · ${sumPts(bl)} pts · highest priority first</div></div></div><div class='qa' style='margin:0'><input type='text' id='bq' placeholder='What needs to be done?' aria-label='Add an issue to the backlog' autocomplete='off'><button type='button' id='bqadd'>Add</button></div><div class='list' style='margin:0'>${bl.map(x=>irow(x)).join('')||`<div class='empty'>The backlog is empty.</div>`}</div></div>`+
+  (closed.length?`<details class='more' style='margin-bottom:22px'><summary>Closed sprints (${closed.length})</summary>${closed.map(s=>{const sd=sprintData(s);return `<div class='row' style='grid-template-columns:minmax(0,1fr) auto'><div><div class='nm'>${esc(s.name)}</div><div class='sub'>${fmtD(s.start)} – ${fmtD(s.end)} · ${sd.done} of ${sd.committed} committed pts done</div></div><button type='button' class='edit' data-srep='${s.id}'>Report</button></div>`}).join('')}</details>`:'')}
+/* Epics: roadmap of their periods, then progress cards */
+function roadmap(es){const ds=es.filter(e=>e.start&&e.end&&e.end>=e.start);if(!ds.length)return '';const t=today();
+  const a=ds.reduce((m,e)=>e.start<m?e.start:m,ds[0].start),b=ds.reduce((m,e)=>e.end>m?e.end:m,ds[0].end),A=parse(a),span=Math.max(1,(parse(b)-A)/864e5+1);
+  const pos=k=>(parse(k)-A)/864e5/span*100,now=pos(key(t)),showNow=now>=0&&now<=100;
+  return `<h2>Roadmap <span>${showNow?'red line is today':'epic periods'}</span></h2><div class='road'><div class='rrow'><span></span><div class='raxis'><span>${fmtD(a)}</span><span>${fmtD(b)}</span></div></div>${ds.map(e=>{const p=epicIssues(e),tot=sumPts(p),dn=sumPts(p.filter(x=>x.status==='done')),l=pos(e.start),w=Math.max(2,pos(e.end)+100/span-l);
+    return `<div class='rrow'><span title='${esc(e.name)}'>${esc(e.name)}</span><div class='rtrack'><div class='rbar' style='--ec:${e.color};left:${l}%;width:${w}%' title='${esc(e.name)}: ${fmtD(e.start)} – ${fmtD(e.end)}, ${P(dn,tot)}% done'><u style='width:${P(dn,tot)}%'></u></div>${showNow?`<i class='rnow' style='left:${now}%'></i>`:''}</div></div>`}).join('')}</div>`}
+function epicsView(){const es=epics();
+  const ec=e=>{const a=epicIssues(e),tot=sumPts(a),dn=sumPts(a.filter(x=>x.status==='done')),tr=track(e,a);
+    return `<button type='button' class='epc' data-eedit='${e.id}'><div class='eph'><div><span class='ech' style='--ec:${e.color}'>${esc(e.name)}</span><div class='sub'>${esc(e.key)} · ${STN[e.status]} · ${e.start&&e.end?`${fmtD(e.start)} – ${fmtD(e.end)}`:'no dates set'}</div></div>${tr?`<span class='otk ${tr[0]}'>${tr[1]}</span>`:''}</div>${e.summary?`<div class='sub'>${esc(e.summary)}</div>`:''}<div class='prog'><u style='width:${P(dn,tot)}%'></u></div><div class='sub'>${dn} of ${tot} pts done (${P(dn,tot)}%) · ${a.filter(x=>x.status==='done').length} of ${a.length} issues</div></button>`};
+  return `<div class='sbtn' style='margin-bottom:14px'><button type='button' class='go' data-newepic>+ Create epic</button>${hasAgile()?'':`<button type='button' data-sample>Load example project</button>`}</div>`+(es.length?roadmap(es)+`<h2>Epics <span>${es.length} · tap one to edit</span></h2><div class='list'>${es.map(ec).join('')}</div>`:`<div class='empty'>No epics yet. An epic is a big piece of work, like Home move, with its own start and end dates. Link issues to it and its progress fills up as they get done.</div>`)}
+/* Reports: sprint report with burndown, velocity, epic progress, flow and breakdowns */
+function reportsView(s){burnData=null;if(!hasAgile())return emptyBoard();let h='';const t=today(),all=issues(),ss=sprints();
+  if(s){const sd=sprintData(s),ds=sDays(s);
+    burnData={days:ds,max:Math.max(sd.scope,sd.committed,1),ideal:ds.map((d,i)=>Math.round(sd.committed*(ds.length<2?0:1-i/(ds.length-1))*10)/10),actual:ds.map(d=>s.status==='planned'||(s.status==='active'&&d>t)?null:sd.scope-doneBy(sd,d))};
+    h+=`<h2>Sprint report <span>‹ › above picks the sprint</span></h2><div class='okline' style='margin:-4px 0 12px'>${esc(s.name)} · ${fmtD(s.start)} – ${fmtD(s.end)} · ${SSN[s.status]}${s.goal?' · '+esc(s.goal):''}</div>
+    <div class='rtiles'><div><b>${sd.committed}</b><span>pts committed</span></div><div><b>${sd.done}</b><span>pts completed</span></div><div><b>${sd.added}</b><span>pts added after start</span></div><div><b>${sd.left}</b><span>pts ${s.status==='closed'?'not completed':'still open'}</span></div></div>
+    <div id='burn'></div><div class='blg'><span><i></i>Points still open</span><span><i class='id'></i>Ideal burndown</span></div>`}
+  if(all.length){const src=bsc==='sprint'&&s?(s.status==='closed'?issues().filter(x=>(s.report?s.report.items:[]).some(i=>i.id===x.id)):sprintIssues(s)):all;
+    const grp2=(ks,names,f)=>ks.map(k=>{const a=src.filter(x=>f(x)===k);return {n:names[k],c:a.length,p:sumPts(a),d:sumPts(a.filter(x=>x.status==='done'))}}).filter(g=>g.c);
+    const hb2=(ttl,gs)=>{const mx=Math.max(1,...gs.map(g=>g.p));return `<h3 class='bkh'>${ttl}</h3><div class='hb'>${gs.map(g=>`<div class='hbr'><span>${g.n}</span><div class='hbt'><i class='c' style='width:${g.p/mx*100}%'></i><i style='width:${g.d/mx*100}%'></i></div><b>${g.c} · ${g.d}/${g.p} pts</b></div>`).join('')||`<div class='hint'>No issues.</div>`}</div>`};
+    const EP={'':'No epic'},eks=epics().map(e=>{EP[e.id]=esc(e.name);return e.id});
+    h+=`<h2>Breakdown <span>grey: all points · dark: done</span></h2><div class='pick' style='margin:-4px 0 12px' role='group' aria-label='Breakdown scope'><button type='button' data-bsc='all' aria-pressed='${bsc!=='sprint'||!s}'>All issues</button>${s?`<button type='button' data-bsc='sprint' aria-pressed='${bsc==='sprint'}'>${esc(s.name)} only</button>`:''}</div>`+hb2('By status',grp2(ST,STN,x=>x.status))+hb2('By type',grp2(Object.keys(TYPES),TYPES,x=>x.type))+hb2('By priority',grp2(PRI,PRIN,x=>x.priority))+hb2('By epic',grp2([...eks,''],EP,x=>epicOf(x.epic)?x.epic:''))}
+  const vAll=ss.filter(x=>x.status!=='planned'),vs=vN?vAll.slice(-vN):vAll;
+  if(vs.length){const vd=vs.map(x=>({s:x,d:sprintData(x)})),mx=Math.max(1,...vd.map(v=>Math.max(v.d.committed,v.d.done))),cl=vd.filter(v=>v.s.status==='closed'),avg=cl.length?Math.round(cl.reduce((a,v)=>a+v.d.done,0)/cl.length):0;
+    h+=`<h2>Velocity <span>${cl.length?`about ${avg} pts per sprint over ${cl.length} closed`:'points per sprint'}</span></h2><div class='pick' style='margin:-4px 0 12px' role='group' aria-label='Sprints to show'>${[3,6,9,12,0].map(n=>`<button type='button' data-vn='${n}' aria-pressed='${vN===n}'>${n?'Last '+n:'All '+vAll.length}</button>`).join('')}</div><div class='hb'>${vd.map(v=>`<div class='hbr'><span>${esc(v.s.name)}</span><div class='hbt'><i class='c' style='width:${v.d.committed/mx*100}%'></i><i style='width:${v.d.done/mx*100}%'></i></div><b>${v.d.done} of ${v.d.committed}</b></div>`).join('')}<div class='hint'>Grey: committed at the start. Dark: completed.</div></div>`}
+  const es=epics();
+  if(es.length)h+=`<h2>Epic progress <span>story points done</span></h2><div class='hb'>${es.map(e=>{const a=epicIssues(e),tot=sumPts(a),dn=sumPts(a.filter(x=>x.status==='done')),tr=track(e,a);return `<div class='hbr'><span>${esc(e.name)}</span><div class='hbt'><i style='width:${P(dn,tot)}%;background:${e.color}'></i></div><b>${P(dn,tot)}%${tr?' · '+tr[1]:''}</b></div>`}).join('')}</div>`;
+  if(all.length){const grp=(ks,names,f)=>ks.map(k=>{const a=all.filter(x=>f(x)===k);return {n:names[k],c:a.length,p:sumPts(a)}}).filter(g=>g.c);
+    const hbar=(ttl,gs)=>{const mx=Math.max(1,...gs.map(g=>g.p));return `<h2>${ttl} <span>issues · points</span></h2><div class='hb'>${gs.map(g=>`<div class='hbr'><span>${g.n}</span><div class='hbt'><i style='width:${g.p/mx*100}%'></i></div><b>${g.c} · ${g.p} pts</b></div>`).join('')}</div>`};
+    const m0=mon(t),wks=[...Array(8)].map((_,i)=>add(m0,-7*(7-i))),wk=d=>key(mon(d));
+    const cr=wks.map(m=>all.filter(x=>x.created&&wk(new Date(x.created))===key(m)).length),rs=wks.map(m=>all.filter(x=>x.doneOn&&wk(parse(x.doneOn))===key(m)).length),mx=Math.max(1,...cr,...rs);
+    const r90=all.filter(x=>x.doneOn&&x.startedOn&&(t-parse(x.doneOn))/864e5<=90),ct=r90.length?Math.round(r90.reduce((a,x)=>a+Math.max(0,(parse(x.doneOn)-parse(x.startedOn))/864e5),0)/r90.length*10)/10:'–';
+    h+=`<h2>Flow <span>last 8 weeks</span></h2><div class='rtiles'><div><b>${ct}</b><span>avg days from start to done</span></div><div><b>${Math.round(rs.reduce((a,b)=>a+b,0)/8*10)/10}</b><span>issues resolved a week</span></div><div><b>${all.filter(x=>x.status!=='done').length}</b><span>open issues</span></div></div>
+    <div class='hb'>${wks.map((m,i)=>`<div class='hbr'><span>${m.getDate()} ${MN[m.getMonth()]}</span><div class='hbt'><i class='c' style='width:${cr[i]/mx*100}%'></i><i style='width:${rs[i]/mx*100}%'></i></div><b>+${cr[i]} · ✓${rs[i]}</b></div>`).join('')}<div class='hint'>Grey: issues created that week. Dark: issues resolved.</div></div>`}
+  const exs=[...state.epics,...state.sprints,...state.issues].some(x=>x.ex&&!x.deleted);
+  return h+`<div class='exp' style='margin-bottom:6px'><button type='button' data-csv>Copy issues CSV</button><button type='button' data-csvdl>Download issues CSV</button>${exs?`<button type='button' class='danger' data-unsample>Remove example project</button>`:''}</div><div class='okline' id='rmsg' role='status' style='margin-bottom:22px'></div>`}
+const burnRO=window.ResizeObserver?new ResizeObserver(()=>drawBurn()):null;
+function drawBurn(){const el=document.getElementById('burn');if(!el||!burnData)return;
+  const W=Math.max(260,el.clientWidth||320),H=210,pl=34,pr=12,pt=12,pb=28,{days,ideal,actual,max}=burnData,n=days.length;
+  const x=i=>pl+(n<2?0:(W-pl-pr)*i/(n-1)),y=v=>pt+(H-pt-pb)*(1-v/max);
+  const path=a=>a.map((v,i)=>v==null?'':`${i&&a[i-1]!=null?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  const step=Math.max(1,Math.ceil(n/Math.max(2,Math.floor((W-pl-pr)/56))));
+  el.innerHTML=`<svg width='${W}' height='${H}' role='img' aria-label='Burndown: story points still open each day, against the ideal line'>${[0,Math.round(max/2),max].map(v=>`<line class='gl' x1='${pl}' x2='${W-pr}' y1='${y(v)}' y2='${y(v)}'/><text x='${pl-6}' y='${y(v)+4}' text-anchor='end'>${v}</text>`).join('')}${days.map((d,i)=>i%step===0?`<text x='${x(i)}' y='${H-8}' text-anchor='${i===0?'start':i===n-1?'end':'middle'}'>${d.getDate()} ${MN[d.getMonth()]}</text>`:'').join('')}<path class='bi' d='${path(ideal)}'/><path class='ba' d='${path(actual)}'/>${actual.map((v,i)=>v==null?'':`<circle class='bd' cx='${x(i)}' cy='${y(v)}' r='3.5'/>`).join('')}</svg>`}
+function issuesCSV(){const Q=String.fromCharCode(34),NL=String.fromCharCode(10),cell=v=>{v=String(v==null?'':v);return v.includes(',')||v.includes(Q)||v.includes(NL)?Q+v.split(Q).join(Q+Q)+Q:v};
+  const rows=[['key','type','summary','status','priority','story_points','epic','sprint','assignee','labels','due','created','resolved']];
+  issues().sort((a,b)=>keyNum(a)-keyNum(b)).forEach(x=>{const e=epicOf(x.epic),s=sprintOf(x.sprint);rows.push([x.key,TYPES[x.type],x.summary,STN[x.status],PRIN[x.priority],sp(x),e?e.name:'',s?s.name:'Backlog',x.assignee||'',x.labels||'',x.due||'',x.created?key(new Date(x.created)):'',x.doneOn||''])});
+  return rows.map(r=>r.map(cell).join(',')).join(NL)}
+function bindBoard(){const main=document.getElementById('main');
+  main.onclick=e=>{if(e.target.closest('select,input,textarea'))return;const b=e.target.closest('[data-b],[data-mv],[data-ef],[data-newissue],[data-newepic],[data-eedit],[data-newsprint],[data-sedit],[data-sstart],[data-sdone],[data-srep],[data-sample],[data-unsample],[data-csv],[data-csvdl],[data-vn],[data-bsc],[data-open]');if(!b||b.disabled)return;const d=b.dataset;
+    if(d.b){bview=d.b;try{localStorage.setItem(KEY+'.bview',bview)}catch(x){}render()}
+    else if(d.mv){const x=issues().find(i=>i.id===d.mv),st=x&&ST[ST.indexOf(x.status)+(+d.d)];if(st){setStatus(x,st);save();render();toast(`${x.key} moved to ${STN[st]}`)}}
+    else if(d.ef!==undefined){bfilter=d.ef;render()}
+    else if(d.newissue!==undefined)issueSheet(null,{sprint:d.newissue||null});
+    else if(d.newepic!==undefined)epicSheet();
+    else if(d.eedit)epicSheet(d.eedit);
+    else if(d.newsprint!==undefined)sprintSheet();
+    else if(d.sedit)sprintSheet(d.sedit);
+    else if(d.sstart)sprintSheet(d.sstart,true);
+    else if(d.sdone)completeSheet(d.sdone);
+    else if(d.srep){bsel=d.srep;bview='reports';render();window.scrollTo(0,0)}
+    else if(d.sample!==undefined)loadSample();
+    else if(d.unsample!==undefined){[...state.epics,...state.sprints,...state.issues].forEach(x=>{if(x.ex){x.deleted=true;x.updated=Date.now()}});bsel=null;bfilter='';save();render();toast('Example project removed')}
+    else if(d.csv!==undefined){const txt=issuesCSV();try{navigator.clipboard.writeText(txt).then(()=>{const m=document.getElementById('rmsg');if(m)m.textContent='Issues CSV copied. Paste it into a spreadsheet.'},()=>showText(txt))}catch(x){showText(txt)}}
+    else if(d.csvdl!==undefined){fileOut(issuesCSV(),`sprint-issues-${key(today())}.csv`,'text/csv');const m=document.getElementById('rmsg');if(m)m.textContent='If nothing downloaded, use Copy issues CSV.'}
+    else if(d.vn!==undefined){vN=+d.vn;try{localStorage.setItem(KEY+'.vn',vN)}catch(x){}render()}
+    else if(d.bsc){bsc=d.bsc;render()}
+    else if(d.open)issueSheet(d.open)};
+  main.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-open]')){e.preventDefault();issueSheet(e.target.dataset.open)}};
+  main.onchange=e=>{const el=e.target;if(!el.matches('select.mv'))return;const x=issues().find(i=>i.id===el.dataset.id);if(!x)return;x.sprint=el.value||null;x.sprintAt=key(today());x.updated=Date.now();save();render();const s=sprintOf(x.sprint);toast(`${x.key} moved to ${s?s.name:'the backlog'}`)};
+  main.querySelectorAll('.card').forEach(c=>c.ondragstart=e=>{e.dataTransfer.setData('text/plain',c.dataset.open);e.dataTransfer.effectAllowed='move'});
+  main.querySelectorAll('.col').forEach(c=>{c.ondragover=e=>{e.preventDefault();c.classList.add('over')};c.ondragleave=()=>c.classList.remove('over');
+    c.ondrop=e=>{e.preventDefault();c.classList.remove('over');const x=issues().find(i=>i.id===e.dataTransfer.getData('text/plain'));if(x&&x.status!==c.dataset.col){setStatus(x,c.dataset.col);save();render()}}});
+  const bq=document.getElementById('bq');if(bq){const go=()=>{const v=bq.value.trim();if(!v){bq.focus();return}const x=newIssue({summary:v,epic:bfilter||null});save();render();toast(`${x.key} added to the backlog`);const n=document.getElementById('bq');if(n)n.focus()};
+    document.getElementById('bqadd').onclick=go;bq.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}}
+  if(burnRO)burnRO.disconnect();const bn=document.getElementById('burn');if(bn){if(burnRO)burnRO.observe(bn);drawBurn()}}
+/* board issues inside the Day, Week, Month and Year views: an issue counts on its due date, or on its sprint's last day */
+function issueDue(x){if(x.due)return x.due;const s=sprintOf(x.sprint);return s?s.end:''}
+const dueOn=k=>issues().filter(x=>issueDue(x)===k);
+function issueRange(a,b){const A=key(a),B=key(b);return issues().filter(x=>{const d=issueDue(x);return d&&d>=A&&d<=B}).sort((p,q)=>issueDue(p)<issueDue(q)?-1:issueDue(p)>issueDue(q)?1:byRank(p,q))}
+function issueAgg(a,b){const t=key(today()),l=issueRange(a,b);let got=0,total=0;l.forEach(x=>{if(x.status==='done'){got++;total++}else if(issueDue(x)<=t)total++});return {list:l,got,total,planned:l.length}}
+function ichk(x){const dn=x.status==='done',d=issueDue(x);return `<div class='row${dn?' ok':''}'><button class='chk' data-iss='${x.id}' aria-pressed='${dn}' aria-label='Done: ${esc(x.summary)}'>${check}</button><div data-open='${x.id}' role='button' tabindex='0' style='cursor:pointer'><div class='nm'>${esc(x.summary)}</div><div class='sub'>${esc(x.key)} · ${STN[x.status]} · ${sp(x)} pts${d?' · due '+fmtS(d)+(x.due?'':' (sprint end)'):''}</div>${epB(x.epic)}</div><div class='rt'><span class='ico'>${tyB(x)}${priB(x)}</span></div></div>`}
+let ibN=0;
+function issueBlock(main,list,title,hint,board){if(!list.length&&!board)return;const id='ib'+(++ibN);
+  main.insertAdjacentHTML('beforeend',`<h2>${title} <span>${hint}</span></h2><div class='list' id='${id}'>${list.map(ichk).join('')||`<div class='empty'>No board issues due or in progress.</div>`}${board?`<button class='add' data-board>Open the sprint board</button>`:''}</div>`);
+  const box=document.getElementById(id);
+  box.querySelectorAll('[data-iss]').forEach(b=>b.onclick=()=>{const x=issues().find(i=>i.id===b.dataset.iss);if(!x)return;if(x.status==='done')setStatus(x,x.prev&&x.prev!=='done'?x.prev:'todo');else{x.prev=x.status;setStatus(x,'done')}save();render();if(x.status==='done')toast(x.key+' done')});
+  box.querySelectorAll('[data-open]').forEach(r=>{r.onclick=()=>issueSheet(r.dataset.open);r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();issueSheet(r.dataset.open)}}});
+  const bb=box.querySelector('[data-board]');if(bb)bb.onclick=()=>{view='board';bview='board';bsel=null;taskId=null;try{localStorage.setItem(KEY+'.view',view);localStorage.setItem(KEY+'.bview',bview)}catch(e){}render();window.scrollTo(0,0)}}
+function daySprint(main,d){const dk=key(d),s=activeSprint(),isT=dk===key(today()),due=dueOn(dk).sort(byRank);
+  const more=isT?issues().filter(x=>!due.includes(x)&&x.status!=='done'&&((s&&x.sprint===s.id&&x.status!=='todo')||(issueDue(x)&&issueDue(x)<dk))).sort(byRank):[];
+  if(!due.length&&!more.length&&!(isT&&s))return;
+  issueBlock(main,[...due,...more],isT?'Board issues today':'Board issues on '+DN[wd(d)],s?`${esc(s.name)} · ${leftTxt(s)}`:'due this day',true)}
+/* create or edit an issue */
+function issueSheet(id,pre){pre=pre||{};const box=document.getElementById('sheet'),close=()=>box.innerHTML='',ex=id?issues().find(x=>x.id===id):null;if(id&&!ex)return;
+  const act=activeSprint(),f=ex?{...ex}:{type:'task',summary:'',desc:'',epic:bfilter||null,sprint:pre.sprint!==undefined?pre.sprint:(view==='board'&&bview==='board'&&act?act.id:null),status:'todo',priority:'medium',points:0,assignee:'',due:'',labels:''};
+  box.innerHTML=`<div class='sheetbg' id='bg'><div class='sheet' role='dialog' aria-label='${ex?'Edit issue':'Create issue'}'><h3>${ex?esc(ex.key)+' · '+TYPES[ex.type]:'Create issue'}</h3>
+    <div class='fld'><span class='lb'>Type</span><div class='pick' id='i-type'>${Object.keys(TYPES).map(k=>`<button type='button' data-v='${k}'>${TYPES[k]}</button>`).join('')}</div></div>
+    <div class='fld'><label for='i-sum'>Summary</label><input type='text' id='i-sum' value='${esc(f.summary)}' placeholder='What needs to be done?' autocomplete='off'></div>
+    <div class='fld'><label for='i-desc'>Description <span class='hint'>optional</span></label><textarea id='i-desc' class='prose' rows='3'>${esc(f.desc||'')}</textarea></div>
+    <div class='fld'><span class='lb'>Status</span><div class='pick' id='i-st'>${ST.map(k=>`<button type='button' data-v='${k}'>${STN[k]}</button>`).join('')}</div></div>
+    <div class='fld'><span class='lb'>Story points <span class='hint'>how big it is, not how long it takes</span></span><div class='pick' id='i-pts'>${PTS.map(v=>`<button type='button' data-v='${v}'>${v}</button>`).join('')}</div></div>
+    <div class='drow'><label class='dl'>Epic<select id='i-epic'><option value=''>None</option>${epics().map(e=>`<option value='${e.id}'${f.epic===e.id?' selected':''}>${esc(e.name)}</option>`).join('')}</select></label><label class='dl'>Sprint<select id='i-spr'>${mvOpts(f)}</select></label></div>
+    <div class='drow'><label class='dl'>Priority<select id='i-pri'>${PRI.map(k=>`<option value='${k}'${f.priority===k?' selected':''}>${PRIA[k]} ${PRIN[k]}</option>`).join('')}</select></label><label class='dl'>Due date<input type='date' id='i-due' value='${esc(f.due||'')}'></label></div>
+    <div class='drow'><label class='dl'>Assignee<input type='text' id='i-who' value='${esc(f.assignee||'')}' placeholder='e.g. Me' autocomplete='off'></label><label class='dl'>Labels<input type='text' id='i-lab' value='${esc(f.labels||'')}' placeholder='comma separated' autocomplete='off'></label></div>
+    ${ex?`<div class='hint'>Created ${ex.created?fmtD(key(new Date(ex.created))):'–'}${ex.startedOn?' · started '+fmtD(ex.startedOn):''}${ex.doneOn?' · resolved '+fmtD(ex.doneOn):''}</div>`:''}
+    <div class='need' id='i-err' role='status'></div>
+    ${ex?`<button type='button' class='del wide' id='i-del'>Delete issue</button>`:''}
+    <div class='acts'><button type='button' class='cancel' id='i-cx'>Cancel</button><button type='button' class='save' id='i-save'>${ex?'Save':'Create'}</button></div></div></div>`;
+  const $=i=>document.getElementById(i);
+  const pk=(el,prop,num)=>{const dr=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(f[prop])===b.dataset.v));el.querySelectorAll('button').forEach(b=>b.onclick=()=>{f[prop]=num?+b.dataset.v:b.dataset.v;dr()});dr()};
+  pk($('i-type'),'type');pk($('i-st'),'status');pk($('i-pts'),'points',true);
+  $('i-cx').onclick=close;$('bg').onclick=e=>{if(e.target.id==='bg')close()};
+  const dl=$('i-del');if(dl)dl.onclick=()=>{if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent='Tap again to delete '+ex.key;return}ex.deleted=true;ex.updated=Date.now();save();close();render();toast(ex.key+' deleted')};
+  $('i-save').onclick=()=>{const sm=$('i-sum').value.trim();if(!sm){$('i-err').textContent='Add a summary first.';$('i-sum').focus();return}
+    const v={type:f.type,summary:sm,desc:$('i-desc').value.trim(),epic:$('i-epic').value||null,priority:$('i-pri').value,points:f.points,assignee:$('i-who').value.trim(),due:$('i-due').value,labels:$('i-lab').value.trim()},spr=$('i-spr').value||null;
+    let x=ex;if(x){if(x.sprint!==spr){x.sprint=spr;x.sprintAt=key(today())}setStatus(x,f.status);Object.assign(x,v,{updated:Date.now()})}else x=newIssue({...v,sprint:spr,status:f.status});
+    save();close();render();toast(ex?`${x.key} saved`:`${x.key} created`)};
+  if(!ex)$('i-sum').focus()}
+/* create or edit an epic, with any period */
+function epicSheet(id){const box=document.getElementById('sheet'),close=()=>box.innerHTML='',ex=id?epics().find(e=>e.id===id):null,t=today();if(id&&!ex)return;
+  const f=ex?{color:ex.color,status:ex.status}:{color:ECOL[epics().length%ECOL.length],status:'todo'};
+  const LENS=[[14,'2 weeks'],[30,'1 month'],[42,'6 weeks'],[91,'3 months'],[182,'6 months']];
+  box.innerHTML=`<div class='sheetbg' id='bg'><div class='sheet' role='dialog' aria-label='${ex?'Edit epic':'Create epic'}'><h3>${ex?'Edit epic · '+esc(ex.key):'Create epic'}</h3>
+    <div class='fld'><label for='e-name'>Name</label><input type='text' id='e-name' value='${esc(ex?ex.name:'')}' placeholder='e.g. Home move' autocomplete='off'></div>
+    <div class='fld'><label for='e-sum'>Summary <span class='hint'>optional</span></label><textarea id='e-sum' class='prose' rows='2'>${esc(ex?ex.summary||'':'')}</textarea></div>
+    <div class='fld'><span class='lb'>Colour</span><div class='cpick' id='e-col'>${ECOL.map((c,i)=>`<button type='button' data-v='${c}' style='background:${c}' aria-label='Colour ${i+1}'></button>`).join('')}</div></div>
+    <div class='fld'><span class='lb'>Status</span><div class='pick' id='e-st'>${['todo','progress','done'].map(k=>`<button type='button' data-v='${k}'>${STN[k]}</button>`).join('')}</div></div>
+    <div class='fld'><span class='lb'>Period <span class='hint'>a quick length, or any start and end</span></span><div class='pick' id='e-len'>${LENS.map(([n,l])=>`<button type='button' data-n='${n}'>${l}</button>`).join('')}</div></div>
+    <div class='drow'><label class='dl'>Start<input type='date' id='e-start' value='${ex?ex.start:key(t)}'></label><label class='dl'>End<input type='date' id='e-end' value='${ex?ex.end:key(add(t,29))}'></label></div>
+    <div class='calc' id='e-calc'></div><div class='need' id='e-err' role='status'></div>
+    ${ex?`<button type='button' class='del wide' id='e-del'>Delete epic</button>`:''}
+    <div class='acts'><button type='button' class='cancel' id='e-cx'>Cancel</button><button type='button' class='save' id='e-save'>${ex?'Save':'Create epic'}</button></div></div></div>`;
+  const $=i=>document.getElementById(i);
+  const pk=(el,prop)=>{const dr=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',f[prop]===b.dataset.v));el.querySelectorAll('button').forEach(b=>b.onclick=()=>{f[prop]=b.dataset.v;dr()});dr()};
+  pk($('e-col'),'color');pk($('e-st'),'status');
+  const upd=()=>{const a=$('e-start').value,b=$('e-end').value,n=a&&b?Math.round((parse(b)-parse(a))/864e5)+1:0,li=ex?epicIssues(ex):[];
+    $('e-len').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.n===n));
+    $('e-calc').innerHTML=(n>0?`<b>${n} days</b>, ${fmtD(a)} to ${fmtD(b)}`:a&&b?'The end date is before the start date.':a||b?'Add both dates to show it on the roadmap.':'No dates: it won’t show on the roadmap.')+(ex?` · ${li.length} linked issue${li.length===1?'':'s'}, ${sumPts(li)} pts`:'')};
+  $('e-len').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(!$('e-start').value)$('e-start').value=key(t);$('e-end').value=key(add(parse($('e-start').value),+x.dataset.n-1));upd()});
+  $('e-start').onchange=$('e-end').onchange=upd;
+  $('e-save').onclick=()=>{const nm=$('e-name').value.trim(),a=$('e-start').value,b=$('e-end').value,er=$('e-err');if(!nm){er.textContent='Give the epic a name.';$('e-name').focus();return}if(a&&b&&b<a){er.textContent='The end date is before the start date.';return}
+    let ep=ex;if(!ep){ep={id:uid(),key:nextKey(),created:Date.now()};state.epics.push(ep)}Object.assign(ep,{name:nm,summary:$('e-sum').value.trim(),color:f.color,status:f.status,start:a,end:b,updated:Date.now()});save();close();render();toast(ex?'Epic saved':`${ep.key} ${nm} created`)};
+  const dl=$('e-del');if(dl)dl.onclick=()=>{if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent='Tap again: its issues stay, unlinked';return}epicIssues(ex).forEach(x=>{x.epic=null;x.updated=Date.now()});ex.deleted=true;ex.updated=Date.now();if(bfilter===ex.id)bfilter='';save();close();render();toast('Epic deleted')};
+  $('e-cx').onclick=close;$('bg').onclick=e=>{if(e.target.id==='bg')close()};upd();if(!ex)$('e-name').focus()}
+/* create, edit or start a sprint, with any length */
+function sprintSheet(id,starting){const box=document.getElementById('sheet'),close=()=>box.innerHTML='',ex=id?sprints().find(s=>s.id===id):null,t=today(),all=sprints(),last=all[all.length-1];if(id&&!ex)return;
+  let a0=ex?ex.start:(last&&parse(last.end)>=t?key(add(parse(last.end),1)):key(t)),b0=ex?ex.end:key(add(parse(a0),13));
+  if(starting&&(parse(a0)>t||parse(b0)<t)){const L=sDays(ex).length;a0=key(t);b0=key(add(t,L-1))}
+  const LENS=[[7,'1 week'],[14,'2 weeks'],[21,'3 weeks'],[28,'4 weeks']];
+  box.innerHTML=`<div class='sheetbg' id='bg'><div class='sheet' role='dialog' aria-label='Sprint'><h3>${starting?'Start '+esc(ex.name):ex?'Edit sprint':'Create sprint'}</h3>${starting?`<div class='hint' style='margin-top:-8px'>Check the dates and goal. The points in this sprint now become what you commit to.</div>`:''}
+    <div class='fld'><label for='sp-name'>Name</label><input type='text' id='sp-name' value='${esc(ex?ex.name:'Sprint '+(all.length+1))}' autocomplete='off'></div>
+    <div class='fld'><label for='sp-goal'>Sprint goal <span class='hint'>optional</span></label><input type='text' id='sp-goal' value='${esc(ex?ex.goal||'':'')}' placeholder='What should this sprint achieve?' autocomplete='off'></div>
+    <div class='fld'><span class='lb'>Length <span class='hint'>or pick any end date</span></span><div class='pick' id='sp-len'>${LENS.map(([n,l])=>`<button type='button' data-n='${n}'>${l}</button>`).join('')}</div></div>
+    <div class='drow'><label class='dl'>Start<input type='date' id='sp-start' value='${a0}'></label><label class='dl'>End<input type='date' id='sp-end' value='${b0}'></label></div>
+    <div class='calc' id='sp-calc'></div><div class='need' id='sp-err' role='status'></div>
+    ${ex&&ex.status==='planned'&&!starting?`<button type='button' class='del wide' id='sp-del'>Delete sprint</button>`:''}
+    <div class='acts'><button type='button' class='cancel' id='sp-cx'>Cancel</button><button type='button' class='save' id='sp-save'>${starting?'Start sprint':ex?'Save':'Create sprint'}</button></div></div></div>`;
+  const $=i=>document.getElementById(i),len=()=>{const a=$('sp-start').value,b=$('sp-end').value;return a&&b?Math.round((parse(b)-parse(a))/864e5)+1:0};let L0=len();
+  const upd=()=>{const n=len();if(n>0)L0=n;$('sp-len').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));const a=ex?sprintIssues(ex):[];
+    $('sp-calc').innerHTML=n>0?`<b>${n} day${n===1?'':'s'}</b>, ${fmtD($('sp-start').value)} to ${fmtD($('sp-end').value)}${ex?` · ${a.length} issue${a.length===1?'':'s'} · <b>${sumPts(a)} pts</b>`:''}`:'Pick a start date and an end date after it.'};
+  $('sp-len').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(!$('sp-start').value)$('sp-start').value=key(t);$('sp-end').value=key(add(parse($('sp-start').value),+b.dataset.n-1));upd()});
+  $('sp-start').onchange=()=>{if($('sp-start').value&&L0>0)$('sp-end').value=key(add(parse($('sp-start').value),L0-1));upd()};$('sp-end').onchange=upd;
+  $('sp-cx').onclick=close;$('bg').onclick=e=>{if(e.target.id==='bg')close()};
+  const dl=$('sp-del');if(dl)dl.onclick=()=>{if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent='Tap again: its issues go back to the backlog';return}sprintIssues(ex).forEach(x=>{x.sprint=null;x.updated=Date.now()});ex.deleted=true;ex.updated=Date.now();bsel=null;save();close();render();toast('Sprint deleted')};
+  $('sp-save').onclick=()=>{const nm=$('sp-name').value.trim(),a=$('sp-start').value,b=$('sp-end').value,er=$('sp-err');
+    if(!nm){er.textContent='Give the sprint a name.';return}if(!a||!b){er.textContent='Pick a start and an end date.';return}if(b<a){er.textContent='The end date is before the start date.';return}if(len()>366){er.textContent='Keep a sprint shorter than a year.';return}
+    const act=activeSprint();if(starting&&act&&act!==ex){er.textContent=`Complete ${act.name} first.`;return}
+    let s=ex;if(!s){s={id:uid(),status:'planned',created:Date.now()};state.sprints.push(s)}Object.assign(s,{name:nm,goal:$('sp-goal').value.trim(),start:a,end:b,updated:Date.now()});
+    if(starting){s.status='active';s.startedOn=key(t);sprintIssues(s).forEach(x=>{x.sprintAt=a});s.committed=sumPts(sprintIssues(s));bsel=null}
+    const ov=sprints().find(o=>o!==s&&o.status!=='closed'&&a<=o.end&&b>=o.start);
+    save();close();render();toast((starting?`${nm} started`:ex?'Sprint saved':`${nm} created`)+(ov?` · its dates overlap ${ov.name}`:''))};
+  upd()}
+/* complete the active sprint: keep its numbers, move open issues on */
+function completeSheet(id){const box=document.getElementById('sheet'),close=()=>box.innerHTML='',s=sprints().find(x=>x.id===id);if(!s)return;const a=sprintIssues(s),dn=a.filter(x=>x.status==='done'),op=a.filter(x=>x.status!=='done'),next=sprints().filter(x=>x.status==='planned');
+  box.innerHTML=`<div class='sheetbg' id='bg'><div class='sheet' role='dialog' aria-label='Complete sprint'><h3>Complete ${esc(s.name)}</h3>
+    <div class='rtiles' style='margin:0'><div><b>${sumPts(dn)}</b><span>pts done · ${dn.length} issue${dn.length===1?'':'s'}</span></div><div><b>${sumPts(op)}</b><span>pts open · ${op.length} issue${op.length===1?'':'s'}</span></div></div>
+    ${op.length?`<div class='fld'><label for='c-dest'>Move the open issues to</label><select id='c-dest'>${next.map(x=>`<option value='${x.id}'>${esc(x.name)}</option>`).join('')}<option value='new'>A new sprint</option><option value=''>The backlog</option></select></div>`:`<div class='calc'>Every issue in this sprint is done.</div>`}
+    <div class='hint'>The sprint’s numbers are kept for its report.</div>
+    <div class='acts'><button type='button' class='cancel' id='c-cx'>Cancel</button><button type='button' class='save' id='c-go'>Complete sprint</button></div></div></div>`;
+  const $=i=>document.getElementById(i);$('c-cx').onclick=close;$('bg').onclick=e=>{if(e.target.id==='bg')close()};
+  $('c-go').onclick=()=>{let dest=op.length?$('c-dest').value:'';
+    if(dest==='new'){const st=parse(s.end)>=today()?add(parse(s.end),1):today(),L=sDays(s).length,ns={id:uid(),name:'Sprint '+(sprints().length+1),goal:'',start:key(st),end:key(add(st,L-1)),status:'planned',created:Date.now()};state.sprints.push(ns);dest=ns.id}
+    s.report={items:a.map(x=>({id:x.id,key:x.key,summary:x.summary,points:sp(x),doneOn:x.status==='done'?x.doneOn||key(today()):null,sprintAt:x.sprintAt||s.start}))};
+    if(s.committed==null)s.committed=sumPts(a);s.status='closed';s.closedOn=key(today());s.updated=Date.now();
+    op.forEach(x=>{x.sprint=dest||null;x.sprintAt=key(today());x.updated=Date.now()});bsel=null;save();close();render();toast(`${s.name} completed: ${sumPts(dn)} pts done`)}}
+/* an example project, dated around today */
+function agileSample(){const t=today(),A=add(mon(t),-7);let n=+nextKey().split('-')[1];const nk=()=>'PT-'+(n++);
+  const E=[['Fitness plan',0,-35,40,'progress','A steady weekly training routine.'],['Home move',1,-30,20,'progress','Everything needed to move into the new flat.'],['Side project launch',2,-10,70,'todo','Ship the first public version.']].map(([nm,c,s0,e0,st,sum])=>({id:uid(),key:nk(),name:nm,summary:sum,color:ECOL[c],status:st,start:key(add(t,s0)),end:key(add(t,e0)),created:+add(t,s0),ex:true}));
+  const S=[-28,-14,0,14].map((o,i)=>({id:uid(),name:'Sprint '+(i+1),goal:['Get the basics in place','Pack and book the move','Settle in and fix sign-up','Get ready to launch'][i],start:key(add(A,o)),end:key(add(A,o+13)),status:['closed','closed','active','planned'][i],ex:true}));
+  /* summary, type, epic, sprint (-1 = backlog), status, points, done on day n of its sprint, priority, assignee, added on day n, carried over from sprint */
+  const D=[['Pick a gym near the new flat','task',0,0,'done',2,3,'medium','Me'],['Draft a 3-day training split','story',0,0,'done',3,5,'high','Me'],['Get moving quotes','task',1,0,'done',3,8,'high','Sam'],['Sort books to donate','task',1,0,'done',2,11,'low','Sam'],
+    ['Set up landing page repo','task',2,1,'done',5,4,'medium','Me',null,0],['Book moving van','task',1,1,'done',2,2,'highest','Sam'],['Pack the kitchen','task',1,1,'done',5,9,'medium','Sam'],['Log first 6 workouts','story',0,1,'done',3,12,'medium','Me'],
+    ['Fix broken sign-up form','bug',2,2,'progress',3,null,'high','Me',null,1],['Transfer internet contract','task',1,2,'done',2,1,'high','Sam'],['Change address at the bank','task',1,2,'done',1,2,'medium','Me'],['Write launch blog post','story',2,2,'review',5,null,'medium','Me'],['Add squat progression','story',0,2,'done',3,4,'low','Me'],['Paint the bedroom','task',1,2,'todo',5,null,'medium','Sam'],['Plan meals for training days','task',0,2,'todo',2,null,'low','Me'],['Price check for domain','task',2,2,'progress',1,null,'medium','Me',3],
+    ['Pick launch date','task',2,3,'todo',1,null,'high',''],['Set up analytics','story',2,3,'todo',3,null,'medium',''],['Book a physio check','task',0,3,'todo',2,null,'low','Me'],
+    ['Buy new running shoes','task',0,-1,'todo',1,null,'low',''],['Unpack garage boxes','task',1,-1,'todo',8,null,'lowest',''],['Error page links to the wrong place','bug',2,-1,'todo',1,null,'medium',''],['Invite beta testers','story',2,-1,'todo',5,null,'medium','']];
+  const I=D.map(r=>{const s=S[r[3]],s0=s?parse(s.start):t,from=r[10]!=null?parse(S[r[10]].start):s0,dn=r[6]!=null?add(s0,r[6]):null,x={id:uid(),key:nk(),type:r[1],summary:r[0],desc:'',epic:E[r[2]].id,sprint:s?s.id:null,status:r[4],priority:r[7],points:r[5],assignee:r[8],due:'',labels:'',created:+add(from,-3),updated:Date.now(),ex:true,_c:r[10]};
+    if(s)x.sprintAt=key(add(s0,r[9]||0));if(r[4]!=='todo')x.startedOn=key(dn?add(dn,-Math.min(2,r[6])):add(from,1));if(dn){x.doneOn=key(dn);x.resolved=+dn}return x});
+  I[8].due=key(t);I[13].due=S[2].end;
+  [0,1].forEach(si=>{const s=S[si],items=I.filter(x=>x.sprint===s.id).map(x=>({id:x.id,key:x.key,summary:x.summary,points:x.points,doneOn:x.doneOn||null,sprintAt:x.sprintAt}));
+    I.filter(x=>x._c===si).forEach(x=>items.push({id:x.id,key:x.key,summary:x.summary,points:x.points,doneOn:null,sprintAt:s.start}));s.report={items};s.committed=sumPts(items);s.closedOn=s.end});
+  S[2].committed=sumPts(I.filter(x=>x.sprint===S[2].id&&x.sprintAt<=S[2].start));S[2].startedOn=S[2].start;
+  I.forEach(x=>{delete x._c});return {epics:E,sprints:S,issues:I}}
+function loadSample(){const d=agileSample();state.epics.push(...d.epics);state.sprints.push(...d.sprints);state.issues.push(...d.issues);bsel=null;save();render();toast('Example project added. Remove it any time from Reports.')}
 /* ---------- accounts and sync ----------
    A backend is anything with: session, signUp, signIn, signOut, pull, push.
    Hosted builds get a Supabase one from window.PT_CONFIG; tests inject window.PT_BACKEND. */
@@ -1060,7 +1414,7 @@ async function supabaseBackend(c){
     async pull(){const u=await me();if(!u)throw new Error('Signed out');const {data,error}=await sb.from('trackers').select('data').eq('user_id',u.id).maybeSingle();if(error)fail(error);return data?{data:data.data}:null},
     async push(d){const u=await me();if(!u)throw new Error('Signed out');const {error}=await sb.from('trackers').upsert({user_id:u.id,data:d,updated_at:new Date().toISOString()});if(error)fail(error)}
   }}
-const hasData=x=>!!x&&!x.sample&&(x.tasks.length||Object.keys(x.done).length||(x.rules||[]).length||Object.keys(x.settings||{}).length||Object.keys(x.notes||{}).length||Object.keys(x.moves||{}).length||Object.keys(x.grateful||{}).length);
+const hasData=x=>!!x&&!x.sample&&(x.tasks.length||Object.keys(x.done).length||(x.rules||[]).length||Object.keys(x.settings||{}).length||Object.keys(x.notes||{}).length||Object.keys(x.moves||{}).length||Object.keys(x.grateful||{}).length||(x.issues||[]).length||(x.epics||[]).length||(x.sprints||[]).length);
 /* the copy both sides agreed on at the last sync; used to merge when both changed */
 const getBase=()=>{try{return JSON.parse(localStorage.getItem(SK+'.base'))}catch(e){return null}};
 const setBase=x=>{try{localStorage.setItem(SK+'.base',JSON.stringify(x))}catch(e){}};
@@ -1082,6 +1436,7 @@ function merge3(B,L,R){
   new Set([...Object.keys(L.done),...Object.keys(R.done),...Object.keys(B.done)]).forEach(k=>{const b=B.done[k]||[],l=L.done[k]||[],r=R.done[k]||[];
     const out=[...new Set([...b,...l,...r])].filter(id=>{const ib=b.includes(id),il=l.includes(id),ir=r.includes(id);return il===ir?il:il!==ib?il:ir});
     if(out.length)M.done[k]=out});
+  ['epics','sprints','issues'].forEach(f=>{const Bf=B[f]||[],Lf=L[f]||[],Rf=R[f]||[];M[f]=[];new Set([...Lf,...Rf].map(x=>x.id)).forEach(id=>{const g=a=>a.find(x=>x.id===id);const x=pick(g(Bf),g(Lf),g(Rf))||g(Lf)||g(Rf);M[f].push(x)})});
   /* reasons and moves: per date, per task; gratitude: per date */
   ['notes','moves'].forEach(f=>{const b0=B[f]||{},l0=L[f]||{},r0=R[f]||{};M[f]={};
     new Set([...Object.keys(b0),...Object.keys(l0),...Object.keys(r0)]).forEach(k=>{const b=b0[k]||{},l=l0[k]||{},r=r0[k]||{},o={};
@@ -1237,7 +1592,7 @@ const dkey=()=>KEY+'.dismissed';
 const dismissed=()=>{try{return JSON.parse(localStorage.getItem(dkey()))||{}}catch(e){return {}}};
 function dismiss(id){const d=dismissed();d[id]=1;try{localStorage.setItem(dkey(),JSON.stringify(d))}catch(e){}checkReminders()}
 function dueNow(){const t=today(),r=rset(),out=[],m=nowMins(),tk=key(t);
-  if(r.dayEnd.on&&m>=hm(r.dayEnd.time)){const left=[...plannedOn(t).filter(g=>!isDone(t,g.id)&&!moveOf(t,g.id)&&!noteOf(t,g.id)),...inbound(t).filter(x=>!x.mv.done).map(x=>({id:x.id,name:taskName(x.id)}))];
+  if(r.dayEnd.on&&m>=hm(r.dayEnd.time)){const left=[...plannedOn(t).filter(g=>!isDone(t,g.id)&&!moveOf(t,g.id)&&!noteOf(t,g.id)),...inbound(t).filter(x=>!x.mv.done).map(x=>({id:x.id,name:taskName(x.id)})),...dueOn(key(t)).filter(x=>x.status!=='done').map(x=>({name:x.key+' '+x.summary}))];
     if(left.length)out.push({id:tk+':dayEnd',kind:'dayEnd',title:`${left.length} task${left.length===1?'':'s'} not done today`,body:'Still to do: '+(left.length<=3?left.map(g=>g.name).join(', '):left.slice(0,3).map(g=>g.name).join(', ')+` and ${left.length-3} more`)+'.',act:'Open today'})}
   if(r.planTomorrow.on&&m>=hm(r.planTomorrow.time)){const tm=add(t,1);if(!plannedOn(tm).length&&!inbound(tm).length)out.push({id:tk+':planTomorrow',kind:'planTomorrow',title:'Nothing planned for tomorrow',body:'Add at least one task for tomorrow.',act:'Plan tomorrow'})}
   const d=dismissed();return out.filter(x=>!d[x.id])}
