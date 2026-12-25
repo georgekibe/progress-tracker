@@ -12,11 +12,29 @@ async function schedule(page: Page, task: string, o: Opts) {
   await page.locator(`#sfreq button[data-f="${o.freq}"]`).click();
   for (const d of o.days || []) await page.locator(`#sdays button[data-d="${d}"]`).click();
   if (o.times) { const cur = Number(await page.locator('#stv').textContent()); for (let i = cur; i < o.times; i++) await page.locator('#sp').click(); for (let i = cur; i > o.times; i--) await page.locator('#sm').click(); }
-  if (o.from) await page.locator('#sfrom').fill(o.from);
-  if (o.to) await page.locator('#sto').fill(o.to);
-  for (const m of o.months || []) await page.locator(`#smonths button[data-mo="${m}"]`).click();
+  await pickPeriod(page, o);
   await page.locator('#ssave').click();
   await expect(page.locator('.sheetbg')).toHaveCount(0);
+}
+/** The When picker: weeks (first and last), months, years, or two dates. */
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const monOf = (k: string) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return ymd(d); };
+async function pickPeriod(page: Page, o: Opts) {
+  if (o.freq === 'weekly' || o.freq === 'biweekly') {
+    if (!o.from) return;
+    await page.locator(`#pp-yr button[data-y="${o.from.slice(0, 4)}"]`).click();
+    await page.locator(`#pp-wk button[data-k="${monOf(o.from)}"]`).click();
+    if (o.to) { await page.locator(`#pp-yr button[data-y="${o.to.slice(0, 4)}"]`).click(); await page.locator(`#pp-wk button[data-k="${monOf(o.to)}"]`).click(); }
+    else await page.locator('#pp-wk button').last().click();              // to the end of that year
+  } else if (o.freq === 'monthly') {
+    if (!o.months) return;                                               // default: this month to December
+    if (o.from) await page.locator(`#pp-yr button[data-y="${o.from.slice(0, 4)}"]`).click();
+    while (await page.locator('#pp-mo button[aria-pressed="true"]').count()) await page.locator('#pp-mo button[aria-pressed="true"]').first().click();
+    for (const m of o.months) await page.locator(`#pp-mo button[data-mo="${m}"]`).click();
+  } else if (o.freq === 'daily') {
+    if (o.from) await page.locator('#sfrom').fill(o.from);
+    if (o.to) await page.locator('#sto').fill(o.to);
+  }
 }
 const card = (page: Page, name: string) => page.locator('.plan', { hasText: name });
 const section = (page: Page, title: string) => page.locator('h2', { hasText: title }).locator('xpath=following-sibling::div[1]');
@@ -83,12 +101,16 @@ test.describe('Repeating schedules', () => {
     await expect(section(page, 'This year')).toContainText('Health check-up');
   });
 
-  test('only in chosen months', async ({ page }) => {
-    await schedule(page, 'Swim', { freq: 'weekly', days: [5], from: '2026-11-30', months: [1, 2] });
-    await expect(card(page, 'Swim')).toHaveCount(0);
-    const s = await state(page);
-    expect(s as any).toBeTruthy();
-    expect((s as any).rules[0].months).toEqual([1, 2]);
+  test('monthly: pick the year, then the months it runs in', async ({ page }) => {
+    await schedule(page, 'Swim', { freq: 'monthly', times: 4, from: '2027-01-01', months: [1, 2, 4] });
+    const r = (await state(page) as any).rules[0];
+    expect(r).toMatchObject({ freq: 'monthly', times: 4, months: [1, 2, 4], start: '2027-01-01', end: '2027-04-30' });
+    await tab(page, 'Month');
+    await expect(page.locator('.trow', { hasText: 'Swim' })).toHaveCount(0);   // not in December
+    await page.locator('#next').click();
+    await expect(page.locator('.trow', { hasText: 'Swim' })).toContainText('4 times this month');
+    await page.locator('#next').click(); await page.locator('#next').click();
+    await expect(page.locator('.trow', { hasText: 'Swim' })).toHaveCount(0);   // not in March
   });
 
   test('changing one week leaves the schedule and other weeks alone', async ({ page }) => {
@@ -208,9 +230,17 @@ test.describe('Manage tasks', () => {
     await page.locator('#ssave').click();
     await expect(page.locator('#serr')).toHaveText('Choose a task first.');
     await page.locator('#s-q').fill('Run'); await page.locator('#snew').click();
+    await page.locator('#sfreq button[data-f="daily"]').click();
     await page.locator('#sfrom').fill('2026-12-10'); await page.locator('#sto').fill('2026-12-01');
     await page.locator('#ssave').click();
     await expect(page.locator('#serr')).toHaveText('The end date is before the start date.');
+    await page.locator('#sto').fill('');
+    await page.locator('#ssave').click();
+    await expect(page.locator('#serr')).toHaveText('Pick when it starts and when it ends.');
+    await page.locator('#sfreq button[data-f="monthly"]').click();
+    while (await page.locator('#pp-mo button[aria-pressed="true"]').count()) await page.locator('#pp-mo button[aria-pressed="true"]').first().click();
+    await page.locator('#ssave').click();
+    await expect(page.locator('#serr')).toHaveText('Pick at least one month.');
   });
 });
 
@@ -268,5 +298,77 @@ test.describe('Schedules are kept in backups', () => {
     await page.locator('#igo').click(); await page.locator('#igo').click();
     await tab(page, 'Week');
     await expect(card(page, 'Workout')).toBeVisible();
+  });
+});
+
+test.describe('When: start and end for every frequency', () => {
+  test.beforeEach(async ({ page }) => { await openApp(page, { fresh: true }); });
+  const open = async (page: Page, task: string) => {
+    await tab(page, 'Week'); await page.locator('#wsched').click();
+    await page.locator('#s-q').fill(task); await page.locator('#snew').click();
+  };
+
+  test('weekly: year, then the first and last week; defaults to this week to the end of the year', async ({ page }) => {
+    await open(page, 'Gym');
+    await expect(page.locator('#pp-yr button[aria-pressed="true"]')).toHaveText('2026');
+    await expect(page.locator('#pp-wk button.now')).toHaveAttribute('data-k', '2026-11-30');
+    await expect(page.locator('#pp-sum')).toContainText('Mon 30 Nov 2026 to Sun 3 Jan 2027');
+    await expect(page.locator('#pp-sum')).toContainText('5 weeks');
+    // a range across the new year
+    await page.locator('#pp-wk button[data-k="2026-12-14"]').click();
+    await expect(page.locator('#pp-wkh')).toHaveText('Now tap the last week.');
+    await page.locator('#pp-yr button[data-y="2027"]').click();
+    await expect(page.locator('#pp-wk button').first()).toHaveAttribute('data-k', '2027-01-04');
+    await page.locator('#pp-wk button[data-k="2027-02-22"]').click();
+    await expect(page.locator('#pp-sum')).toContainText('Mon 14 Dec 2026 to Sun 28 Feb 2027 · 11 weeks');
+    await page.locator('#ssave').click();
+    expect((await state(page) as any).rules[0]).toMatchObject({ start: '2026-12-14', end: '2027-02-28', months: [] });
+  });
+
+  test('tapping the last week before the first swaps them', async ({ page }) => {
+    await open(page, 'Gym');
+    await page.locator('#pp-wk button[data-k="2026-12-21"]').click();
+    await page.locator('#pp-wk button[data-k="2026-12-07"]').click();
+    await expect(page.locator('#pp-sum')).toContainText('Mon 7 Dec 2026 to Sun 27 Dec 2026 · 3 weeks');
+    await expect(page.locator('#pp-wk button.edge')).toHaveCount(2);
+    await expect(page.locator('#pp-wk button[aria-pressed="true"]')).toHaveCount(3);
+  });
+
+  test('yearly: the first and last year', async ({ page }) => {
+    await open(page, 'Check-up');
+    await page.locator('#sfreq button[data-f="yearly"]').click();
+    await page.locator('#pp-yr button[data-y="2027"]').click();
+    await page.locator('#pp-yr button[data-y="2029"]').click();
+    await expect(page.locator('#pp-sum')).toContainText('3 years');
+    await page.locator('#ssave').click();
+    expect((await state(page) as any).rules[0]).toMatchObject({ freq: 'yearly', start: '2027-01-01', end: '2029-12-31' });
+  });
+
+  test('editing a schedule shows its saved dates', async ({ page }) => {
+    await open(page, 'Gym');
+    await page.locator('#pp-wk button[data-k="2026-12-07"]').click();
+    await page.locator('#pp-wk button[data-k="2026-12-14"]').click();
+    await page.locator('#ssave').click();
+    await tab(page, 'Tasks'); await page.locator('.trow', { hasText: 'Gym' }).click();
+    await page.locator('#tsch .edit').click();
+    await expect(page.locator('#pp-sum')).toContainText('Mon 7 Dec 2026 to Sun 20 Dec 2026 · 2 weeks');
+  });
+
+  test('month plan: weekly picks weeks inside that month only; monthly is the whole month', async ({ page }) => {
+    await tab(page, 'Month'); await page.locator('#next').click();
+    await page.locator('#mpadd').click();
+    await page.locator('#s-q').fill('Gym'); await page.locator('#snew').click();
+    await expect(page.locator('#pp-yr')).toHaveCount(0);
+    await expect(page.locator('#pp-wk button')).toHaveCount(5);              // weeks touching January 2027
+    await page.locator('#pp-wk button[data-k="2027-01-11"]').click();
+    await page.locator('#pp-wk button[data-k="2027-01-18"]').click();
+    await page.locator('#ssave').click();
+    expect((await state(page) as any).rules[0]).toMatchObject({ start: '2027-01-11', end: '2027-01-24', plan: '2027-01' });
+    await page.locator('#mpadd').click();
+    await page.locator('#s-q').fill('Haircut'); await page.locator('#snew').click();
+    await page.locator('#sfreq button[data-f="monthly"]').click();
+    await expect(page.locator('#speriod')).toContainText('All of January 2027.');
+    await page.locator('#ssave').click();
+    expect((await state(page) as any).rules[1]).toMatchObject({ start: '2027-01-01', end: '2027-01-31', months: [] });
   });
 });

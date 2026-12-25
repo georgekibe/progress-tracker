@@ -248,3 +248,44 @@ test.describe('Repeating tasks in sprints', () => {
     expect((await state(page)).done[T]).toEqual(['gym']);
   });
 });
+
+test.describe('Epic tasks: their own start and end', () => {
+  test('a repeating task starts with the epic dates; Change dates picks weeks; the epic moving leaves it alone', async ({ page }) => {
+    const st = blank(); st.epics = [epic()]; st.tasks = [{ id: 'gym', name: 'Gym' }];
+    await open(page, st, 'board', 'epics');
+    await page.locator('.epc').click();
+    await page.locator('#ep-rest .ein[data-t="gym"]').click();
+    await page.locator('#ep-mem .efq[data-t="gym"]').selectOption('w2');
+    await expect(page.locator('#ep-mem .edates')).toContainText('30 Nov 2026 – 27 Dec 2026');
+    await page.locator('#ep-mem .edt').click();
+    await expect(page.locator('.sheet h3')).toHaveText('When');
+    await page.locator('#pp-wk button[data-k="2026-12-07"]').click();
+    await page.locator('#pp-wk button[data-k="2026-12-14"]').click();
+    await page.locator('#pd-save').click();
+    await expect(page.locator('.sheet[aria-label="Epic Fitness"]')).toBeVisible();   // back in the epic
+    await expect(page.locator('#ep-mem .edates')).toContainText('7 Dec 2026 – 20 Dec 2026');
+    await expect(page.locator('#ep-occ .occ')).toContainText('0 of 4 done');
+    // the epic's dates change; this task keeps its own
+    await page.locator('#ep-edit').click();
+    await page.locator('#e-end').fill('2027-01-10'); await page.locator('#e-save').click();
+    expect((await state(page)).rules[0]).toMatchObject({ start: '2026-12-07', end: '2026-12-20' });
+  });
+
+  test('monthly epic tasks pick their months; the back arrow returns to the epic', async ({ page }) => {
+    const st = blank(); st.epics = [epic({ end: '2027-03-31' })]; st.tasks = [{ id: 'read', name: 'Read' }];
+    await open(page, st, 'board', 'epics');
+    await page.locator('.epc').click();
+    await page.locator('#ep-rest .ein[data-t="read"]').click();
+    await page.locator('#ep-mem .efq[data-t="read"]').selectOption('m2');
+    await page.locator('#ep-mem .edt').click();
+    await page.locator('#pp-yr button[data-y="2027"]').click();
+    while (await page.locator('#pp-mo button[aria-pressed="true"]').count()) await page.locator('#pp-mo button[aria-pressed="true"]').first().click();
+    await page.locator('#pp-mo button[data-mo="1"]').click(); await page.locator('#pp-mo button[data-mo="3"]').click();
+    await page.locator('#pd-save').click();
+    expect((await state(page)).rules[0]).toMatchObject({ freq: 'monthly', times: 2, months: [1, 3], start: '2027-01-01', end: '2027-03-31' });
+    await expect(page.locator('#ep-mem .edates')).toContainText('Jan, Mar');
+    await page.locator('#ep-mem .edt').click();
+    await page.locator('.sheet .back').click();
+    await expect(page.locator('.sheet[aria-label="Epic Fitness"]')).toBeVisible();
+  });
+});

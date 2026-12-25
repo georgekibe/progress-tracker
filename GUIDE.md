@@ -49,6 +49,17 @@ Switch on **Settings → Daily gratitude** to get a **Grateful for** list on eac
 
 Tasks without days still show on the Day view (**Any day this week** or **This month**) and count when you tick them.
 
+## Start and end dates
+
+Anything that repeats has a start and an end, set under **When**:
+
+- **Times a week / every 2 weeks**: pick the year, then tap the first week and the last week. The weeks between are highlighted. You can switch the year between the two taps to run across New Year.
+- **Times a month**: pick the year, then tap the months it runs in (they don't have to be next to each other).
+- **Every year**: tap the first year, then the last.
+- **Every day**: pick a start date and an end date.
+
+In a month plan, the weeks are limited to that month, and "times this month" covers the whole month.
+
 ## Year and Tasks
 
 - **Year** shows each month's score and your totals.
@@ -65,6 +76,7 @@ The board works like Jira, for bigger pieces of work.
   - **Tick tasks** to add them to the epic; untick to remove them. Search, or type a new name to add one.
   - Choose **how often** for each: Once, Every day, Once/Twice/3–7 times a week, Every 2 weeks, or 1–4 times a month.
   - **Once** puts the task on the board as an issue in the epic, so you can move it into a sprint.
+  - A repeating task starts with the epic's dates. **Change dates** gives it its own start and end (weeks, months or dates, as above).
   - A repeating task gets a **tick box for each time** it's due, under **Check off**. Twice a week means two boxes every week, each ticked on its own. The same ticks show in the Day, Week and Month views.
   - Repeating tasks also show under **Repeating in this sprint** on the Board.
 - **Reports**: sprint report, burndown, breakdowns, velocity and flow, and an issues CSV.
@@ -92,7 +104,7 @@ The board works like Jira, for bigger pieces of work.
 
 ## What's new
 
-After an update, the first time you open the app it shows what changed. Scroll to the end to close it. You can read every version's changes any time under **Help → What's new**.
+After an update, the first time you open the app it shows what changed (if you already had data in it). To open it again, add `#whats-new` to the address. Scroll to the end to close it. You can read every version's changes any time under **Help → What's new**.
 
 ## Put it on your iPhone
 

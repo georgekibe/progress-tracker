@@ -197,3 +197,16 @@ test.describe('Release check', () => {
     expect(readFileSync('netlify.toml', 'utf8')).toMatch(/command = "node scripts\/check-release\.mjs --ci"/);
   });
 });
+
+test.describe("What's new on demand", () => {
+  test('#whats-new in the address opens it even for a new user', async ({ page }) => {
+    await page.clock.setFixedTime(TODAY);
+    await page.goto('/#whats-new');
+    const sheet = page.locator('.sheet[aria-label="What\'s new"]');
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator('.vnote').first()).toHaveAttribute('data-v', VERSION);
+    await sheet.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await page.locator('#wn-ok').click();
+    await expect(sheet).toHaveCount(0);
+  });
+});

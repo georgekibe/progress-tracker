@@ -131,6 +131,10 @@ h2 span{font:500 14px Inter,sans-serif;color:var(--mute)}
 .vnote{border-top:1px solid var(--line);padding-top:6px}.vnote:first-child{border-top:0;padding-top:0}
 #wn-ok:disabled{opacity:.45;cursor:default}
 .sheet h2{display:block}.sheet h2 span{display:block;margin:2px 0 0;text-align:left}
+.ppg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:260px;overflow-y:auto;padding:2px}
+.ppg button{display:grid;gap:0;padding:6px 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:500 12px Inter,sans-serif;cursor:pointer;line-height:1.2}
+.ppg button b{font-size:14px}.ppg button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--on)}.ppg button.edge{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ppg button.now{box-shadow:inset 0 0 0 2px var(--hot)}
+.pp-yr{margin-bottom:6px}.pp-sum{margin-top:6px}.edates{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .undone{margin:-2px 0 8px;padding:10px 12px;border:1px dashed var(--line);border-radius:14px;display:grid;gap:8px;font-size:14px}
 .undone .note{display:grid;gap:6px;justify-items:start}.ntext{font-style:italic;color:var(--ink);overflow-wrap:anywhere}
 .uacts{display:flex;gap:8px;flex-wrap:wrap}.uacts:empty{display:none}
@@ -939,6 +943,55 @@ function monthSheet(y,mo,pre){
   upd();if(!pre)qi.focus();
 }
 /* repeat a task: every day / week / 2 weeks / month / year, with dates and months */
+/* ---------- period picker: every frequency gets a start and an end ----------
+   weekly / every 2 weeks: a year, then the first and last week · monthly: a year, then the months
+   yearly: the first and last year · daily: a start and an end date
+   o {freq,start,end,months,lo,hi}: lo..hi limits it (e.g. one month); get() → {start,end,months} */
+function periodPicker(el,o,onChange){const t=today(),lo=o.lo?parse(o.lo):null,hi=o.hi?parse(o.hi):null;
+  let freq=o.freq,s=o.start?parse(o.start):null,e=o.end?parse(o.end):null,months=[...(o.months||[])],yr=(s||lo||t).getFullYear(),pick=0;
+  const mode=()=>freq==='monthly'?'month':freq==='weekly'||freq==='biweekly'?'week':freq==='yearly'?'year':'day';
+  const yEnd=y=>new Date(y,11,31,12);
+  function defaults(){const m=mode(),y=(lo||t).getFullYear();yr=y;pick=0;
+    if(m==='week'){s=lo?mon(lo):mon(t);e=add(mon(hi||yEnd(y)),6)}
+    else if(m==='month'){if(lo){months=[lo.getMonth()+1]}else{months=[];for(let i=t.getMonth();i<12;i++)months.push(i+1)}fromMonths()}
+    else if(m==='year'){s=new Date(y,0,1,12);e=yEnd(y)}
+    else{s=lo&&lo>t?lo:t;e=hi||add(s,29)}}
+  function fromMonths(){months.sort((a,b)=>a-b);if(!months.length){s=e=null;return}s=new Date(yr,months[0]-1,1,12);e=new Date(yr,months[months.length-1],0,12)}
+  /* weeks of a year: those whose Thursday is in it */
+  const weeksOf=y=>{const out=[];for(let m=mon(new Date(y,0,4,12)),n=1;add(m,3).getFullYear()===y;m=add(m,7),n++)out.push({m,n});return out};
+  const lockMonth=()=>mode()==='month'&&!!lo&&!!hi;
+  if(!s||!e)defaults();else if(mode()==='month'&&!months.length&&s&&e){yr=s.getFullYear();for(let d=new Date(s.getFullYear(),s.getMonth(),1,12);d<=e;d=new Date(d.getFullYear(),d.getMonth()+1,1,12))months.push(d.getMonth()+1)}
+  const yrs=()=>{const y0=t.getFullYear(),a=[y0-1,y0,y0+1,y0+2,y0+3];if(s&&!a.includes(s.getFullYear()))a.unshift(s.getFullYear());return a};
+  const clip=()=>{let a=s,b=e;if(a&&lo&&a<lo)a=lo;if(b&&hi&&b>hi)b=hi;return [a,b]};
+  function sum(){const [a,b]=clip();if(!a||!b)return mode()==='month'?'Pick at least one month.':'Pick when it starts and when it ends.';if(b<a)return 'The end is before the start.';
+    const n=Math.round((b-a)/864e5)+1,m=mode();
+    const span=m==='week'?`${Math.ceil(n/7)} week${Math.ceil(n/7)===1?'':'s'}`:m==='month'?`${months.length} month${months.length===1?'':'s'}`:m==='year'?`${b.getFullYear()-a.getFullYear()+1} year${b.getFullYear()===a.getFullYear()?'':'s'}`:`${n} day${n===1?'':'s'}`;
+    return `<b>${m==='month'?months.map(i=>MN[i-1]).join(', ')+' '+yr:`${DN[wd(a)]} ${fmtD(key(a))} to ${DN[wd(b)]} ${fmtD(key(b))}`}</b> · ${span}`}
+  function draw(){const m=mode(),showYr=(m==='week'||m==='month'||m==='year')&&!(lo&&hi&&lo.getFullYear()===hi.getFullYear()&&m!=='year');
+    let h='';
+    if(m==='year'){h+=`<div class="hint">Tap the first year, then the last.</div><div class="chips pp-yr" id="pp-yr">${yrs().map(y=>`<button type="button" data-y="${y}" aria-pressed="${!!(s&&e&&y>=s.getFullYear()&&y<=e.getFullYear())}">${y}</button>`).join('')}</div>`}
+    else if(showYr)h+=`<div class="chips pp-yr" id="pp-yr" role="group" aria-label="Year">${yrs().map(y=>`<button type="button" data-y="${y}" aria-pressed="${y===yr}">${y}</button>`).join('')}</div>`;
+    if(m==='week'){const ws=lo&&hi?(()=>{const o2=[];for(let w=mon(lo),n=1;w<=hi;w=add(w,7),n++)o2.push({m:w,n:weeksOf(add(w,3).getFullYear()).findIndex(z=>key(z.m)===key(w))+1||n});return o2})():weeksOf(yr);
+      h+=`<div class="hint" id="pp-wkh">${pick?'Now tap the last week.':'Tap the first week, then the last week.'}</div><div class="ppg" id="pp-wk">${ws.map(w=>{const inr=s&&e&&w.m>=mon(s)&&w.m<=mon(e),edge=s&&key(w.m)===key(mon(s))||e&&key(w.m)===key(mon(e));
+        return `<button type="button" data-k="${key(w.m)}" aria-pressed="${!!inr}" class="${edge?'edge':''}${key(w.m)===key(mon(t))?' now':''}" aria-label="Week ${w.n}, ${w.m.getDate()} ${MN[w.m.getMonth()]}"><b>W${w.n}</b><span>${w.m.getDate()} ${MN[w.m.getMonth()]}</span></button>`}).join('')}</div>`}
+    else if(m==='month'){if(lockMonth())h+=`<div class="hint">All of ${MFULL[lo.getMonth()]} ${lo.getFullYear()}.</div>`;
+      else h+=`<div class="hint">Tap the months it runs in.</div><div class="mgrid" id="pp-mo">${MN.map((n,i)=>`<button type="button" data-mo="${i+1}" aria-pressed="${months.includes(i+1)}">${n}</button>`).join('')}</div>`}
+    else if(m==='day')h+=`<div class="drow"><label class="dl">Start<input type="date" id="sfrom" value="${s?key(s):''}"${lo?` min="${key(lo)}"`:''}${hi?` max="${key(hi)}"`:''}></label><label class="dl">End<input type="date" id="sto" value="${e?key(e):''}"${lo?` min="${key(lo)}"`:''}${hi?` max="${key(hi)}"`:''}></label></div>`;
+    h+=`<div class="calc pp-sum" id="pp-sum">${sum()}</div>`;
+    el.innerHTML=h;
+    el.querySelectorAll('#pp-yr button').forEach(b=>b.onclick=()=>{const y=+b.dataset.y;
+      if(m==='year'){if(!pick||!s){s=new Date(y,0,1,12);e=yEnd(y);pick=1}else{const a=Math.min(s.getFullYear(),y),z=Math.max(s.getFullYear(),y);s=new Date(a,0,1,12);e=yEnd(z);pick=0}}
+      else{yr=y;if(m==='month')fromMonths()}draw();onChange&&onChange()});
+    el.querySelectorAll('#pp-wk button').forEach(b=>b.onclick=()=>{const w=parse(b.dataset.k);
+      if(!pick){s=w;e=add(w,6);pick=1}else{if(w<s){e=add(s,6);s=w}else e=add(w,6);pick=0}draw();onChange&&onChange()});
+    el.querySelectorAll('#pp-mo button').forEach(b=>b.onclick=()=>{const v=+b.dataset.mo;months=months.includes(v)?months.filter(x=>x!==v):[...months,v];fromMonths();draw();onChange&&onChange()});
+    const f=el.querySelector('#sfrom'),g=el.querySelector('#sto');
+    if(f)f.onchange=f.oninput=()=>{s=f.value?parse(f.value):null;el.querySelector('#pp-sum').innerHTML=sum();onChange&&onChange()};
+    if(g)g.onchange=g.oninput=()=>{e=g.value?parse(g.value):null;el.querySelector('#pp-sum').innerHTML=sum();onChange&&onChange()}}
+  draw();
+  return {get(){const [a,b]=clip();return {start:a?key(a):'',end:b?key(b):'',months:mode()==='month'&&!lockMonth()?[...months]:[]}},
+    setFreq(f){const was=mode();freq=f;if(mode()!==was)defaults();draw()},
+    error(){const [a,b]=clip();if(!a||!b)return mode()==='month'?'Pick at least one month.':'Pick when it starts and when it ends.';if(b<a)return 'The end date is before the start date.';return ''}}}
 function scheduleSheet(pre,ruleId,plan){
   const box=document.getElementById('sheet'),ex=ruleId?rules().find(x=>x.id===ruleId):null;
   if(ex&&ex.plan&&!plan){const [py,pm]=ex.plan.split('-').map(Number);plan={y:py,mo:pm-1}}
@@ -951,14 +1004,14 @@ function scheduleSheet(pre,ruleId,plan){
     <div class="fld"><span class="lb">How often?</span><div class="pick" id="sfreq">${(plan?['weekly','monthly']:Object.keys(FREQ)).map(f=>`<button type="button" data-f="${f}">${plan?(f==='weekly'?'Times a week':'Times this month'):FREQ[f][0]}</button>`).join('')}</div></div>
     <div class="fld" id="stimes"><span class="lb" id="stl"></span><div class="step"><button type="button" id="sm" aria-label="Fewer">−</button><b id="stv"></b><button type="button" id="sp" aria-label="More">+</button></div></div>
     <div class="fld" id="sdaysf"><span class="lb">On set days? <span class="hint">${plan?'optional, e.g. every Thu. Leave empty to pick later':'optional, leave empty for any day'}</span></span><div class="chips" id="sdays">${DN.map((n,i)=>`<button type="button" data-d="${i}">${n.slice(0,2)}</button>`).join('')}</div></div>
-    <div class="fld"${plan?' hidden':''}><span class="lb">Dates</span><div class="drow"><label class="dl">From<input type="date" id="sfrom" value="${ex?ex.start:plan?key(pS):key(today())}"></label><label class="dl">To (optional)<input type="date" id="sto" value="${ex&&ex.end?ex.end:plan?key(pB):''}"></label></div></div>
-    <div class="fld"${plan?' hidden':''}><span class="lb">Only in these months? <span class="hint">optional, leave empty for all</span></span><div class="mgrid" id="smonths">${MN.map((n,i)=>`<button type="button" data-mo="${i+1}">${n}</button>`).join('')}</div></div>
+    <div class="fld"><span class="lb">When <span class="hint">start and end</span></span><div id="speriod"></div></div>
     <div class="calc" id="ssum"></div><div class="need" id="serr" role="status"></div>
     ${ex?`<button type="button" class="del wide" id="sdel">${plan?'Remove from this month':'Delete this schedule'}</button>`:''}
     <div class="acts"><button type="button" class="cancel" id="scx">Cancel</button><button type="button" class="save" id="ssave">${plan?(ex?'Save':'Add to month plan'):'Save schedule'}</button></div></div></div>`;
   const $=id=>document.getElementById(id),qi=$('s-q'),close=()=>box.innerHTML='';
   const wk=()=>freq==='weekly'||freq==='biweekly';
-  const cur=()=>{const r={id:ex?ex.id:uid(),taskId:sel,freq,times:freq==='daily'?1:(days.length&&wk()?days.length:times),days:wk()?days:[],start:$('sfrom').value,end:$('sto').value||null,months,skip:ex?ex.skip||[]:[]};
+  const pp=periodPicker($('speriod'),{freq,start:ex?ex.start:null,end:ex?ex.end:null,months:ex?ex.months:[],lo:plan?key(pS):null,hi:plan?key(pB):null},()=>upd());
+  const cur=()=>{const pv=pp.get(),r={id:ex?ex.id:uid(),taskId:sel,freq,times:freq==='daily'?1:(days.length&&wk()?days.length:times),days:wk()?days:[],start:pv.start,end:pv.end||null,months:pv.months,skip:ex?ex.skip||[]:[]};
     if(plan){r.plan=planKey(plan.y,plan.mo);r.dates=freq==='monthly'&&ex&&ex.freq==='monthly'&&(ex.dates||[]).length===times?ex.dates:[]}return r};
   const upd=()=>{const t=state.tasks.find(x=>x.id===sel);
     $('schosen').innerHTML=t?`<div class="chosen"><b>${esc(t.name)}</b>${ex?'':'<button type="button" class="linkb" id="schg">Change</button>'}</div>`:'';qi.hidden=!!t;
@@ -971,18 +1024,15 @@ function scheduleSheet(pre,ruleId,plan){
     $('stimes').hidden=freq==='daily'||!!(wk()&&days.length);$('sdaysf').hidden=!wk();
     times=Math.min(times,MAX[freq]||7);$('stv').textContent=times;$('stl').textContent=`How many times ${freq==='biweekly'?'every 2 weeks':'a '+FREQ[freq][1]}?`;
     box.querySelectorAll('#sdays button').forEach(b=>b.setAttribute('aria-pressed',days.includes(+b.dataset.d)));
-    box.querySelectorAll('#smonths button').forEach(b=>b.setAttribute('aria-pressed',months.includes(+b.dataset.mo)));
-    $('ssum').innerHTML=plan?(t?`<b>${esc(t.name)}</b>: ${esc(planFreqText(cur()))} in ${MFULL[plan.mo]}`:'Choose a task.'):t&&$('sfrom').value?`<b>${esc(t.name)}</b>: ${esc(ruleSummary(cur()))}`:'Choose a task and a start date.'};
+    $('ssum').innerHTML=plan?(t?`<b>${esc(t.name)}</b>: ${esc(planFreqText(cur()))} in ${MFULL[plan.mo]}`:'Choose a task.'):t&&!pp.error()?`<b>${esc(t.name)}</b>: ${esc(ruleSummary(cur()))}`:t?esc(pp.error()):'Choose a task.'};
   qi.oninput=()=>{q=qi.value;upd()};
-  box.querySelectorAll('#sfreq button').forEach(b=>b.onclick=()=>{freq=b.dataset.f;upd()});
+  box.querySelectorAll('#sfreq button').forEach(b=>b.onclick=()=>{freq=b.dataset.f;pp.setFreq(freq);upd()});
   box.querySelectorAll('#sdays button').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;days=days.includes(d)?days.filter(x=>x!==d):[...days,d].sort();upd()});
-  box.querySelectorAll('#smonths button').forEach(b=>b.onclick=()=>{const v=+b.dataset.mo;months=months.includes(v)?months.filter(x=>x!==v):[...months,v].sort((a,b2)=>a-b2);upd()});
   $('sm').onclick=()=>{times=Math.max(1,times-1);upd()};$('sp').onclick=()=>{times=Math.min(MAX[freq]||7,times+1);upd()};
-  $('sfrom').onchange=$('sto').onchange=()=>upd();
   $('scx').onclick=close;$('bg').onclick=e=>{if(e.target.id==='bg')close()};
   const sd=$('sdel');if(sd)sd.onclick=()=>{if(!sd.dataset.sure){sd.dataset.sure=1;sd.textContent='Tap again to delete this schedule';return}ex.deleted=true;save();close();render();toast(plan?'Removed from the month plan':'Schedule deleted')};
   $('ssave').onclick=()=>{const t=state.tasks.find(x=>x.id===sel),e=$('serr');if(!t){e.textContent='Choose a task first.';return}
-    if(!$('sfrom').value){e.textContent='Pick a start date.';return}if($('sto').value&&$('sto').value<$('sfrom').value){e.textContent='The end date is before the start date.';return}
+    const pe=pp.error();if(pe){e.textContent=pe;return}
     if(plan&&!ex&&planRules(plan.y,plan.mo).some(x=>x.taskId===t.id)){e.textContent=`${t.name} is already in the ${MFULL[plan.mo]} plan. Tap it there to change it.`;return}
     const nr=cur();if(ex)Object.assign(ex,nr);else state.rules.push(nr);save();close();render();toast(plan?(ex?'Month plan updated':`${t.name} added to the ${MFULL[plan.mo]} plan`):ex?'Schedule updated':'Schedule added')};
   upd();if(!sel)qi.focus();
@@ -1384,7 +1434,7 @@ function epicPanel(id){const e=epics().find(z=>z.id===id);if(!e)return;const box
     const rs=ers.map(r=>({r,s:dated?slotsIn(r,parse(e.start),parse(e.end)):{periods:[],target:0,done:0}}));
     const rt=rs.reduce((a,z)=>a+z.s.target,0),rd=rs.reduce((a,z)=>a+z.s.done,0);
     const mem=liveTasks().filter(tk=>inEpic(e,tk.id)),rest=ranked(q).filter(tk=>!inEpic(e,tk.id)),restShow=q.trim()||showAll?rest:rest.slice(0,6);
-    const trow=(tk,m)=>`<div class='row etk' style='grid-template-columns:auto minmax(0,1fr)'><label class='acc' style='margin:0'><input type='checkbox' class='ein' data-t='${tk.id}' ${m?'checked':''} aria-label='${esc(tk.name)} in this epic'></label><div><div class='nm'>${hl(tk.name,q)}</div>${m?`<select class='efq' data-t='${tk.id}' aria-label='How often: ${esc(tk.name)}'>${EFREQ.map(([v,l])=>`<option value='${v}'${m.fv===v?' selected':''}${v!=='once'&&!dated?' disabled':''}>${l}</option>`).join('')}</select>${m.kind==='issue'?`<div class='sub'>${esc(m.x.key)} · ${STN[m.x.status]}${m.x.sprint&&sprintOf(m.x.sprint)?' · '+esc(sprintOf(m.x.sprint).name):' · backlog'}</div>`:''}`:''}</div></div>`;
+    const trow=(tk,m)=>`<div class='row etk' style='grid-template-columns:auto minmax(0,1fr)'><label class='acc' style='margin:0'><input type='checkbox' class='ein' data-t='${tk.id}' ${m?'checked':''} aria-label='${esc(tk.name)} in this epic'></label><div><div class='nm'>${hl(tk.name,q)}</div>${m?`<select class='efq' data-t='${tk.id}' aria-label='How often: ${esc(tk.name)}'>${EFREQ.map(([v,l])=>`<option value='${v}'${m.fv===v?' selected':''}${v!=='once'&&!dated?' disabled':''}>${l}</option>`).join('')}</select>${m.kind==='issue'?`<div class='sub'>${esc(m.x.key)} · ${STN[m.x.status]}${m.x.sprint&&sprintOf(m.x.sprint)?' · '+esc(sprintOf(m.x.sprint).name):' · backlog'}</div>`:`<div class='sub edates'>${fmtD(m.r.start)} – ${m.r.end?fmtD(m.r.end):'no end'}${m.r.months&&m.r.months.length?' · '+m.r.months.map(i=>MN[i-1]).join(', '):''} <button type='button' class='linkb edt' data-r='${m.r.id}'>Change dates</button></div>`}`:''}</div></div>`;
     const occ=rs.map(({r,s:sl})=>{const ci=Math.max(0,sl.periods.findIndex(p=>p.cur||p.fut)),shown=sl.periods.map((p,i)=>({p,i})).filter(z=>showAll||Math.abs(z.i-(sl.periods.findIndex(p=>p.cur)>=0?sl.periods.findIndex(p=>p.cur):ci))<=1);
       return `<div class='occ'><div class='nm'>${esc(taskName(r.taskId))} <span class='hint'>${efName(ruleFv(r))} · ${sl.done} of ${sl.target} done</span></div>${shown.map(({p,i})=>`<div class='per${p.cur?' cur':''}'><span>${p.label}</span><span class='slots'>${slotBoxes(r,p,i)}</span></div>`).join('')}</div>`}).join('');
     box.innerHTML=`<div class='sheetbg' id='bg'><div class='sheet' role='dialog' aria-label='Epic ${esc(e.name)}'><h3><span class='ech' style='--ec:${e.color}'>${esc(e.name)}</span></h3>
@@ -1408,15 +1458,24 @@ function epicPanel(id){const e=epics().find(z=>z.id===id);if(!e)return;const box
     const al=$('ep-all');if(al)al.onclick=()=>{showAll=!showAll;draw()};
     box.querySelectorAll('.ein').forEach(c=>c.onchange=()=>setMember(c.dataset.t,c.checked?'once':null));
     box.querySelectorAll('.efq').forEach(sl=>sl.onchange=()=>setMember(sl.dataset.t,sl.value));
+    box.querySelectorAll('.edt').forEach(b=>b.onclick=()=>{const r=rules().find(z=>z.id===b.dataset.r);if(r)periodSheet(r,()=>epicPanel(e.id))});
     box.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{const r=rules().find(z=>z.id===b.dataset.rule);if(!r)return;const sl=slotsIn(r,parse(e.start),parse(e.end)).periods[+b.dataset.per];if(!sl)return;tickSlot(r,sl,b.dataset.on!=='1');draw()})};
   /* add (v), change how often (v) or remove (null) a task in the epic */
   const setMember=(tid,v)=>{const m=inEpic(e,tid),tk=state.tasks.find(z=>z.id===tid);if(!tk)return;
     if(m&&m.fv===v){draw();return}
     if(m){if(m.kind==='rule')m.r.deleted=true;else if(m.x.fromEpic&&m.x.status!=='done'){m.x.deleted=true;m.x.updated=Date.now()}else{m.x.epic=null;m.x.updated=Date.now()}}
     if(v==='once'){const old=issues().find(z=>z.task===tid&&!z.epic&&z.status!=='done');if(old){old.epic=e.id;old.updated=Date.now()}else newIssue({summary:tk.name,epic:e.id,task:tid,fromEpic:true,due:e.end||''})}
-    else if(v){state.rules.push({id:uid(),taskId:tid,...fvRule(v),days:[],start:e.start,end:e.end,months:[],skip:[],epic:e.id})}
+    else if(v){const keep=m&&m.kind==='rule'?m.r:null;state.rules.push({id:uid(),taskId:tid,...fvRule(v),days:[],start:keep?keep.start:e.start,end:keep?keep.end:e.end,months:keep&&fvRule(v).freq===keep.freq?keep.months||[]:[],skip:[],epic:e.id})}
     save();render();draw();toast(v?`${tk.name}: ${efName(v)} in ${e.name}`:`${tk.name} removed from ${e.name}`)};
   draw()}
+/* change when a repeating task starts and ends */
+function periodSheet(r,back){const box=document.getElementById('sheet'),close=()=>{box.innerHTML='';if(back)back()};
+  box.innerHTML=`<div class='sheetbg' id='bg'><div class='sheet' role='dialog' aria-label='Dates'><h3>When</h3><div class='hint' style='margin-top:-8px'>${esc(taskName(r.taskId))} · ${esc(efName(ruleFv(r))||FREQ[r.freq][0])}</div>
+    <div id='pd-pp'></div><div class='need' id='pd-err' role='status'></div>
+    <div class='acts'><button type='button' class='cancel' id='pd-cx'>Cancel</button><button type='button' class='save' id='pd-save'>Save dates</button></div></div></div>`;
+  const $=i=>document.getElementById(i),pp=periodPicker($('pd-pp'),{freq:r.freq,start:r.start,end:r.end,months:r.months||[]});
+  $('pd-cx').onclick=close;$('bg').onclick=ev=>{if(ev.target.id==='bg')close()};
+  $('pd-save').onclick=()=>{const er=pp.error();if(er){$('pd-err').textContent=er;return}const v=pp.get();Object.assign(r,{start:v.start,end:v.end,months:v.months});save();render();toast(`${taskName(r.taskId)}: ${fmtD(v.start)} – ${fmtD(v.end)}`);close()}}
 /* repeating epic tasks that fall inside a sprint */
 function sprintRepeats(s){if(!s)return '';const a=parse(s.start),b=parse(s.end),list=rules().filter(r=>r.epic&&epicOf(r.epic)).map(r=>({r,sl:slotsIn(r,a,b)})).filter(z=>z.sl.target);
   if(!list.length)return '';
@@ -1444,8 +1503,8 @@ function epicSheet(id){const box=document.getElementById('sheet'),close=()=>box.
   $('e-len').querySelectorAll('button').forEach(x=>x.onclick=()=>{if(!$('e-start').value)$('e-start').value=key(t);$('e-end').value=key(add(parse($('e-start').value),+x.dataset.n-1));upd()});
   $('e-start').onchange=$('e-end').onchange=upd;
   $('e-save').onclick=()=>{const nm=$('e-name').value.trim(),a=$('e-start').value,b=$('e-end').value,er=$('e-err');if(!nm){er.textContent='Give the epic a name.';$('e-name').focus();return}if(a&&b&&b<a){er.textContent='The end date is before the start date.';return}
-    let ep=ex;if(!ep){ep={id:uid(),key:nextKey(),created:Date.now()};state.epics.push(ep)}Object.assign(ep,{name:nm,summary:$('e-sum').value.trim(),color:f.color,status:f.status,start:a,end:b,updated:Date.now()});
-    epicRules(ep).forEach(r=>{if(a&&b){r.start=a;r.end=b}});save();close();render();toast(ex?'Epic saved':`${ep.key} ${nm} created`);if(ex&&document.querySelector('.tabs'))epicPanel(ep.id)};
+    let ep=ex;const o0=ex?{a:ex.start,b:ex.end}:null;if(!ep){ep={id:uid(),key:nextKey(),created:Date.now()};state.epics.push(ep)}Object.assign(ep,{name:nm,summary:$('e-sum').value.trim(),color:f.color,status:f.status,start:a,end:b,updated:Date.now()});
+    epicRules(ep).forEach(r=>{if(a&&b&&o0&&r.start===o0.a&&r.end===o0.b){r.start=a;r.end=b}});  /* tasks given their own dates keep them */save();close();render();toast(ex?'Epic saved':`${ep.key} ${nm} created`);if(ex&&document.querySelector('.tabs'))epicPanel(ep.id)};
   const dl=$('e-del');if(dl)dl.onclick=()=>{if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent='Tap again: its issues stay, unlinked';return}epicIssues(ex).forEach(x=>{x.epic=null;x.updated=Date.now()});epicRules(ex).forEach(r=>{r.end=key(add(today(),-1))<r.start?r.start:key(add(today(),-1));if(r.end<r.start)r.deleted=true});ex.deleted=true;ex.updated=Date.now();if(bfilter===ex.id)bfilter='';save();close();render();toast('Epic deleted')};
   $('e-cx').onclick=close;$('bg').onclick=e=>{if(e.target.id==='bg')close()};upd();if(!ex)$('e-name').focus()}
 /* create, edit or start a sprint, with any length */
@@ -1803,9 +1862,10 @@ function helpSheet(tab){const box=document.getElementById('sheet'),close=()=>box
   draw()}
 /* first open after an update: what changed since the last version seen; closes only after scrolling to the end */
 const SEEN='pt.seenVersion';
-function whatsNew(){const v=window.PT_VERSION;if(!v)return;let seen=null;try{seen=localStorage.getItem(SEEN)}catch(e){return}
+function whatsNew(){const v=window.PT_VERSION;if(!v)return;let seen=null;try{seen=localStorage.getItem(SEEN)}catch(e){}
   const mark=()=>{try{localStorage.setItem(SEEN,v)}catch(e){}};
-  if(!seen){if(!hasData(state)){mark();return}const ns=notes().filter(n=>vcmp(n.v,v)<0);seen=ns.length?ns[0].v:'0.0.0'}  /* upgraded before this check existed: show this version only */
+  if(location.hash==='#whats-new'){const ns=notes().filter(n=>vcmp(n.v,v)<0);seen=ns.length?ns[0].v:'0.0.0'}  /* open it on demand */
+  else if(!seen){if(!hasData(state)){mark();return}const ns=notes().filter(n=>vcmp(n.v,v)<0);seen=ns.length?ns[0].v:'0.0.0'}  /* upgraded before this check existed: show this version only */
   if(vcmp(seen,v)>=0)return;
   const list=notes().filter(n=>vcmp(n.v,seen)>0&&vcmp(n.v,v)<=0);if(!list.length){mark();return}
   const box=document.getElementById('sheet');

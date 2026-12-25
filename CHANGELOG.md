@@ -6,9 +6,10 @@
 - **Assignee** on board issues is now a list: George by default, *Unassigned*, or *+ Add a name…* to add someone. Names are remembered and synced.
 - **Board and tasks work together**: every board issue is also one of your tasks, so you can plan it into weeks and months. Ticking the task marks the issue Done, and marking the issue Done ticks the task. Renaming one renames the other. A task's page shows its board issues and can *Send to the board backlog*. Nothing is counted twice.
 - **Epic window**: tap an epic to tick tasks in or out of it, and choose how often each happens: once, every day, 1–7 times a week, every 2 weeks, or 1–4 times a month. *Once* adds it to the board as an issue in the epic. Repeating tasks get a tick box for each time they're due (twice a week = two boxes a week, each ticked on its own), and the ticks show in the Day, Week and Month views and under *Repeating in this sprint* on the Board.
+- **Start and end for every frequency** (Repeat a task, month plan, epic tasks): weekly and every 2 weeks: pick the year, then the first and last week; monthly: pick the year, then the months; yearly: the first and last year; daily: two dates. Epic tasks start with the epic's dates and can have their own (*Change dates*).
 - **Back arrow** at the top of every window replaces the Cancel and Close buttons at the bottom. Escape also goes back.
 - **Help** (top right): *How to use* guide and *What's new* for every version.
-- **What's new** opens by itself the first time you open a new version; scroll to the end to close it.
+- **What's new** opens by itself the first time you open a new version (if you already had data); scroll to the end to close it. Add `#whats-new` to the address to open it any time.
 - **Release checks**: before anything reaches main, a check makes sure the version was raised, these release notes and the guide were updated, and tests were added; then the full test suite and the live checks run. Netlify also refuses to deploy a build whose notes or guide weren't updated.
 
 ## 1.7.0 — 2026-12-18
