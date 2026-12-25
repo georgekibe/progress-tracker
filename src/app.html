@@ -839,7 +839,7 @@ function render(){linkAll();
     `<div class="data"><b>Your data</b><div class="hint">A backup keeps everything: tasks, plans, ticks and extras. Keep a copy somewhere safe, like Notes or email.</div>
     <div class="exp"><button id="bkcp">Copy backup</button><button id="bkdl">Download backup</button><button id="imp">Import / restore</button><button id="devcp">Copies on this device</button></div>
     <div class="exp"><button id="cp">Copy CSV</button><button id="dl">Download CSV</button><button id="wipe" class="danger">Clear all data</button></div>
-    <span id="expmsg" role="status"></span></div><div>On iPhone: open this page in Safari, tap Share, then Add to Home Screen.</div>`+(window.PT_VERSION?`<div class="ver" id="appver">Progress Tracker v${esc(window.PT_VERSION)}</div>`:'');
+    <span id="expmsg" role="status"></span></div><div id="install">On iPhone: open this page in Safari, tap Share, then Add to Home Screen. On Android: open it in Chrome, tap ⋮, then Add to Home screen (or Install app).</div>`+(window.PT_VERSION?`<div class="ver" id="appver">Progress Tracker v${esc(window.PT_VERSION)}</div>`:'');
   const msg=x=>document.getElementById('expmsg').textContent=x;
   const copy=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);msg(ok)}catch(e){showText(txt)}};
   document.getElementById('dl').onclick=()=>{fileOut(csv(),`progress-tracker-${key(today())}.csv`,'text/csv');msg('If nothing downloaded, use Copy CSV.')};

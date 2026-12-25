@@ -128,6 +128,9 @@ Your data is kept on the phone or computer you use, and the app also keeps a few
 
 If the app opens empty but the device still has your data (a copy, or data saved without signing in or for another sign-in), it asks **Bring back your data?**. **Not now** asks again on your next visit. You can see and bring back any copy under **Copies on this device**, next to Import / restore. Bringing one back keeps what's there now as a copy first. Copies stay on that one device; to move data to another device, sign in to sync or use a backup.
 
-## Put it on your iPhone
+## Put it on your phone
 
-Open the app in Safari, tap **Share**, then **Add to Home Screen**. After an update, close and reopen the app to load the new version.
+- **iPhone**: open the app in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android**: open the app in Chrome, tap **⋮** (top right), then **Add to Home screen** or **Install app**, and confirm. In Samsung Internet: **≡**, then **Add page to**, then **Home screen**.
+
+It then opens full screen like any app. After an update, close and reopen it to load the new version.

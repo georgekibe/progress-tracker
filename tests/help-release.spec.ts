@@ -10,6 +10,14 @@ import { FakeCloud } from './helpers/cloud';
 const VERSION = JSON.parse(readFileSync('package.json', 'utf8')).version;
 const versions = [...readFileSync('CHANGELOG.md', 'utf8').matchAll(/^## (\d+\.\d+\.\d+)/gm)].map(m => m[1]);
 
+test.describe('Install on a phone', () => {
+  test('the footer says how to add it on iPhone and on Android', async ({ page }) => {
+    await openApp(page);
+    await expect(page.locator('#install')).toContainText('On iPhone: open this page in Safari, tap Share, then Add to Home Screen.');
+    await expect(page.locator('#install')).toContainText('On Android: open it in Chrome, tap ⋮, then Add to Home screen (or Install app).');
+  });
+});
+
 test.describe('Help', () => {
   test('How to use shows the guide; What\'s new lists every version, newest first', async ({ page }) => {
     await openApp(page);
@@ -21,6 +29,8 @@ test.describe('Help', () => {
       await expect(body.locator('h4', { hasText: h })).toBeVisible();
     await expect(body).toContainText(`Guide for version ${VERSION}`);
     await expect(body.locator('b', { hasText: 'Back arrow' })).toBeVisible();          // **bold** is rendered
+    await expect(body.locator('h4', { hasText: 'Put it on your phone' })).toBeVisible();
+    await expect(body.locator('li', { hasText: 'Android' })).toContainText('Add to Home screen');
     await page.locator('[data-h="notes"]').click();
     await expect(page.locator('#hbody .vnote')).toHaveCount(versions.length);
     await expect(page.locator('#hbody .vnote').first()).toHaveAttribute('data-v', VERSION);
