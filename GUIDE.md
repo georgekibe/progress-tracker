@@ -89,6 +89,18 @@ The board works like Jira, for bigger pieces of work.
 - From a task's page (Tasks tab) you can **Send to the board backlog**.
 - An issue whose task is planned that week shows once, as the task, so nothing is counted twice.
 
+## How your percentages are worked out
+
+Every planned time is one point. A done time scores 1, an accepted reason ½, and a moved task done on its new day the Settings % (50% unless changed). A board issue counts as one point on its due date (or its sprint's last day).
+
+- **Day**: what was planned that day, plus anything ticked that day. Example: Gym planned Wednesday but done Tuesday shows on Tuesday as 1 of 1.
+- **Week**: everything planned for the whole week, including days still to come, so it fills up as the week goes on. A done day that wasn't planned still counts toward that task's weekly number (up to it).
+- **Month**: only what was due by today ("so far"). Days on set dates count on their day, and a done day in the same week counts toward them, just like the Week. "Any day" weekly goals count in the month their week starts: in full once the week is over, and only what's done before that. Monthly goals count in their month.
+- **Year**: the twelve months added together.
+- **Tasks (all time)**: every week so far, worked out like the Month, so it matches the Year.
+- **A task's page**: that task in the chosen week, for the whole week.
+- **Board**: story points done in the sprint out of all its points. **Epic**: points done plus repeating ticks done, out of all its points and ticks.
+
 ## Accounts and sync
 
 - **Sign in to sync** (top right) to use the same data on your phone and laptop. It works offline and syncs when you're back online. Changes made on two devices at once are merged.
@@ -100,11 +112,21 @@ The board works like Jira, for bigger pieces of work.
 - **Reminders**: unfinished tasks at day end (22:00 by default) and "plan tomorrow" (20:00), in the app and as phone notifications.
 - **Scoring**: how much moved tasks count.
 - **Daily gratitude**: switch the Grateful for list on or off.
-- **Backups**: copy or download a backup, restore it, export a CSV, or clear all data.
+- **Backups**: copy or download a backup, restore it, export a CSV, or clear all data (at the bottom of the Day view).
 
 ## What's new
 
 After an update, the first time you open the app it shows what changed (if you already had data in it). To open it again, add `#whats-new` to the address. Scroll to the end to close it. You can read every version's changes any time under **Help → What's new**.
+
+## Copies on this device
+
+Your data is kept on the phone or computer you use, and the app also keeps a few copies there, with no sign-in needed:
+
+- right before **Clear all data** (straight after clearing, **Bring it back** undoes it),
+- the first time a new version opens,
+- once a day.
+
+If the app opens empty but the device still has your data (a copy, or data saved without signing in or for another sign-in), it asks **Bring back your data?**. **Not now** asks again on your next visit. You can see and bring back any copy under **Copies on this device**, next to Import / restore. Bringing one back keeps what's there now as a copy first. Copies stay on that one device; to move data to another device, sign in to sync or use a backup.
 
 ## Put it on your iPhone
 

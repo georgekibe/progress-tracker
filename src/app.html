@@ -511,9 +511,15 @@ function weeksIn(y,m){
   while(d.getFullYear()===y&&(m==null||d.getMonth()===m)){if(d<=end)out.push(new Date(d));d=add(d,7)}
   return out;
 }
+/* a goal's score in one week, counting only what was due by today: planned days up to today, and flexible
+   "any day" times once the week is over (before that, only the times already done) */
+function goalSoFar(m,g,c){const t=today();if(!g.target)return {got:0,total:0};if(add(m,6)<t)return {got:Math.min(c,g.target),total:g.target};
+  const due=g.days.filter(i=>add(m,i)<=t).length,flexDue=Math.max(0,Math.min(c,g.target)-due),tot=Math.min(g.target,due+flexDue);return {got:Math.min(c,tot),total:tot}}
 function sumWeeks(ws){
-  let got=0,total=0;const by={};
-  ws.forEach(m=>{const s=weekStats(m);got+=s.got;total+=s.total;s.per.forEach(({g,c})=>{const b=by[g.id]||(by[g.id]={name:g.name,got:0,total:0});b.name=g.name;if(g.target){b.got+=Math.min(c,g.target);b.total+=g.target}})});
+  let got=0,total=0;const by={},t=today();
+  ws.forEach(m=>{const s=weekStats(m);s.per.forEach(({g,c})=>{const v=goalSoFar(m,g,c);got+=v.got;total+=v.total;if(!g.target)return;const b=by[g.id]||(by[g.id]={name:g.name,got:0,total:0});b.name=g.name;b.got+=v.got;b.total+=v.total});
+    (s.iw||[]).forEach(x=>{if(x.status==='done'){got++;total++}else if(issueDue(x)<=key(t))total++})});
+  got=r2(got);Object.keys(by).forEach(k=>{by[k].got=r2(by[k].got)});
   Object.keys(by).forEach(k=>{if(!by[k].total)delete by[k]});
   return {got,total,goals:Object.values(by)};
 }
@@ -525,13 +531,18 @@ function ranked(q){const u=usage(),n=q.trim().toLowerCase();
   return list.sort((a,b)=>{if(n){const sa=a.name.toLowerCase().startsWith(n),sb=b.name.toLowerCase().startsWith(n);if(sa!==sb)return sa?-1:1}return (u[b.id]||0)-(u[a.id]||0)||a.name.localeCompare(b.name)})}
 const TOP=6;
 function taskWeek(id,m){const g=goalsFor(m).find(x=>x.id===id);let c=0,ex=0;for(let i=0;i<7;i++){const d=add(m,i);if(g)c+=credit(d,id);else if(isDone(d,id))ex++}return {g,c:r2(c),ex}}
-function taskAll(id){let got=0,total=0,weeks=0,extra=0;allWeeks().forEach(m=>{const w=taskWeek(id,m);if(w.g){weeks++;got+=Math.min(w.c,w.g.target);total+=w.g.target}extra+=w.ex+(w.g?Math.max(0,w.c-w.g.target):0)});return {got:r2(got),total,weeks,extra:Math.round(extra)}}
+function taskAll(id){let got=0,total=0,weeks=0,extra=0;allWeeks().forEach(m=>{const w=taskWeek(id,m);if(w.g){weeks++;const v=goalSoFar(m,w.g,w.c);got+=v.got;total+=v.total}extra+=w.ex+(w.g?Math.max(0,w.c-w.g.target):0)});return {got:r2(got),total,weeks,extra:Math.round(extra)}}
 /* day-based totals for a month: each planned day is one slot, done or not */
 function monthAgg(y,mo){const t=today(),out={got:0,total:0,planned:0,tasks:{}};
-  for(let d=new Date(y,mo,1,12);d.getMonth()===mo;d=add(d,1)){const gs=goalsFor(mon(d)),w=wd(d);
-    gs.forEach(g=>{if(!g.days.length)return;const pl=g.days.includes(w),dn=isDone(d,g.id),cr=credit(d,g.id);if(!pl&&!dn)return;
-      const it=out.tasks[g.id]||(out.tasks[g.id]={id:g.id,name:g.name,dates:[],done:0,past:0,extra:0});
-      if(pl){it.dates.push(new Date(d));out.planned++;if(d<=t){it.past++;out.total++;it.done+=cr;out.got+=cr}}else it.extra++})}
+  /* goals on set days: each planned day in the month is one slot. As in the Week view, a done day that wasn't planned
+     still counts toward that week's planned days (up to how many were due by today) */
+  for(let m=mon(new Date(y,mo,1,12));m<=new Date(y,mo+1,0,12);m=add(m,7)){
+    goalsFor(m).forEach(g=>{if(!g.days.length)return;let due=0,cr=0,ex=0;const it0=()=>out.tasks[g.id]||(out.tasks[g.id]={id:g.id,name:g.name,dates:[],done:0,past:0,extra:0});
+      for(let i=0;i<7;i++){const d=add(m,i);if(d.getMonth()!==mo)continue;const pl=g.days.includes(i);
+        if(pl){it0().dates.push(new Date(d));out.planned++;if(d<=t)due++}
+        if(d<=t){const c=credit(d,g.id);cr+=c;if(!pl&&c>=1)ex++}}
+      if(!due&&!ex&&!out.tasks[g.id])return;const it=it0(),got=Math.min(cr,due);
+      it.past+=due;it.done+=got;out.total+=due;out.got+=got;it.extra+=ex})}
   /* flexible goals ("2 times a week, any day") count in the month their week starts; monthly rules count in their month */
   const flex=(id,name,target,c,ended,started,label)=>{const it=out.tasks[id]||(out.tasks[id]={id,name,dates:[],done:0,past:0,extra:0});it.flex=(it.flex||0)+target;(it.labels||(it.labels=new Set())).add(label);
     out.planned+=target;if(ended){out.total+=target;out.got+=c;it.past+=target;it.done+=c}else if(started){out.total+=c;out.got+=c;it.past+=c;it.done+=c}};
@@ -826,7 +837,7 @@ function render(){linkAll();
   const a=document.getElementById('addg');if(a)a.onclick=()=>addSheet(mon(cur));
   document.getElementById('foot').innerHTML=(state.sample?`<div>You're looking at example data so you can see how it works. <button id="clr">Remove examples and start fresh</button></div>`:'')+
     `<div class="data"><b>Your data</b><div class="hint">A backup keeps everything: tasks, plans, ticks and extras. Keep a copy somewhere safe, like Notes or email.</div>
-    <div class="exp"><button id="bkcp">Copy backup</button><button id="bkdl">Download backup</button><button id="imp">Import / restore</button></div>
+    <div class="exp"><button id="bkcp">Copy backup</button><button id="bkdl">Download backup</button><button id="imp">Import / restore</button><button id="devcp">Copies on this device</button></div>
     <div class="exp"><button id="cp">Copy CSV</button><button id="dl">Download CSV</button><button id="wipe" class="danger">Clear all data</button></div>
     <span id="expmsg" role="status"></span></div><div>On iPhone: open this page in Safari, tap Share, then Add to Home Screen.</div>`+(window.PT_VERSION?`<div class="ver" id="appver">Progress Tracker v${esc(window.PT_VERSION)}</div>`:'');
   const msg=x=>document.getElementById('expmsg').textContent=x;
@@ -836,7 +847,11 @@ function render(){linkAll();
   document.getElementById('bkcp').onclick=()=>copy(backup(),'Backup copied. Paste it into Notes or an email to keep it safe.');
   document.getElementById('bkdl').onclick=()=>{fileOut(backup(),`progress-tracker-backup-${key(today())}.json`,'application/json');msg('If nothing downloaded, use Copy backup.')};
   document.getElementById('imp').onclick=importSheet;
-  const w=document.getElementById('wipe');w.onclick=()=>{if(w.dataset.sure){wipe();msg('All data cleared. Use Import / restore to bring a backup back.')}else{w.dataset.sure=1;w.textContent='Tap again: delete everything'}};
+  document.getElementById('devcp').onclick=()=>localSheet();
+  const w=document.getElementById('wipe');w.onclick=()=>{if(w.dataset.sure){const kept=putCopy('cleared');wipe();
+      const m=document.getElementById('expmsg');m.innerHTML=kept?'All data cleared. A copy is kept on this device. <button type="button" class="linkb" id="undowipe">Bring it back</button>':'All data cleared. Use Import / restore to bring a backup back.';
+      const u=document.getElementById('undowipe');if(u)u.onclick=()=>{const c=copies().find(x=>x.id===kept);if(c)bringBack(c)}}
+    else{w.dataset.sure=1;w.textContent='Tap again: delete everything'}};
   const c=document.getElementById('clr');if(c)c.onclick=()=>{if(c.dataset.sure)wipe();else{c.dataset.sure=1;c.textContent='Tap again to remove all example data'}};
 }
 /* one row per goal per day, from the first week up to today */
@@ -850,6 +865,38 @@ function csv(){
 function backup(){return JSON.stringify({app:'progress-tracker',version:2,exported:new Date().toISOString(),data:{weeks:state.weeks,done:state.done,tasks:state.tasks,rules:state.rules||[],notes:state.notes||{},moves:state.moves||{},grateful:state.grateful||{},settings:state.settings||{},epics:state.epics||[],sprints:state.sprints||[],issues:state.issues||[]}})}
 function fileOut(txt,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function wipe(){state=blank();try{localStorage.removeItem(SK+'.tasks')}catch(e){}save();cur=today();render()}
+/* ---------- copies kept on this device (no sign-in needed) ----------
+   taken before Clear all data, the first time a new version opens, once a day, and before bringing one back.
+   Data saved on this device for another sign-in (or without signing in) is offered too. */
+const CK=()=>SK+'.copies',CREASON={cleared:'Before you cleared all data',version:'Before updating to',daily:'Daily copy',restore:'Before bringing back a copy'};
+function copies(){try{return (JSON.parse(localStorage.getItem(CK()))||[]).filter(c=>c&&c.data)}catch(e){return []}}
+function putCopy(reason){if(!hasData(state))return null;let a=copies();const c={id:uid(),at:Date.now(),v:window.PT_VERSION||'',reason,data:JSON.parse(JSON.stringify(state))};
+  if(reason==='daily')a=a.filter(x=>x.reason!=='daily');a.unshift(c);a=a.slice(0,6);
+  for(let n=a.length;n>0;n--){try{localStorage.setItem(CK(),JSON.stringify(a.slice(0,n)));return c.id}catch(e){}}return null}
+/* data under other keys on this device: signed out, or another account */
+function otherStores(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^weeklywins\.v1(:[A-Za-z0-9-]+)?$/.test(k)||k===SK)continue;
+  try{const d=normalize(JSON.parse(localStorage.getItem(k))||{});if(hasData(d))out.push({id:'store:'+k,at:d.updatedAt||0,reason:'other',label:k===KEY?'Saved on this device without signing in':'Saved on this device for another sign-in',data:d})}catch(e){}}}catch(e){}return out}
+function copyLabel(c){return c.reason==='other'?c.label:c.reason==='version'?`${CREASON.version} ${c.to||c.v}`:CREASON[c.reason]||'Copy'}
+function copySummary(c){const d=normalize(c.data),tk=d.tasks.filter(t=>!t.deleted&&!t.temp).length,dn=Object.values(d.done).reduce((a,v)=>a+v.length,0),is=(d.issues||[]).filter(x=>!x.deleted).length;
+  return `${tk} task${tk===1?'':'s'} · ${dn} tick${dn===1?'':'s'}${is?` · ${is} board issue${is===1?'':'s'}`:''}`}
+const whenTxt=t=>{if(!t)return 'date unknown';const d=new Date(t);return `${DN[wd(d)]} ${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+function bringBack(c){if(hasData(state))putCopy('restore');state=normalize(JSON.parse(JSON.stringify(c.data)));state.v2=1;state.sample=false;save();cur=today();document.getElementById('sheet').innerHTML='';render();toast('Your data is back')}
+/* on open: keep a copy for this version and for today */
+function deviceCopies(){const v=window.PT_VERSION||'';let last=null;try{last=localStorage.getItem(SK+'.copyv')}catch(e){}
+  if(v&&last!==v){if(hasData(state)){const id=putCopy('version'),b=copies(),c=b.find(x=>x.id===id);if(c){c.v=last||'';c.to=v;try{localStorage.setItem(CK(),JSON.stringify(b))}catch(e){}}}try{localStorage.setItem(SK+'.copyv',v)}catch(e){}}
+  const today0=key(today()),d0=copies().find(x=>x.reason==='daily');if(!d0||key(new Date(d0.at))!==today0)putCopy('daily')}
+function localSheet(first){const box=document.getElementById('sheet'),list=[...copies(),...otherStores()];
+  box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet" role="dialog" aria-label="Copies on this device"><h3>${first?'Bring back your data?':'Copies on this device'}</h3>
+    <div class="hint" style="margin-top:-8px">${first?'The app is empty, but this device still has your data. Bring it back? No sign-in needed.':'Kept on this phone or computer only: before you clear all data, when a new version opens, and once a day.'}</div>
+    <div class="list" id="lclist">${list.map(c=>`<div class="row lcrow" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${esc(copyLabel(c))}</div><div class="sub">${esc(whenTxt(c.at))}${c.v&&c.reason!=='version'?' · v'+esc(c.v):''}</div><div class="sub">${esc(copySummary(c))}</div></div><button type="button" class="ubtn lcgo" data-c="${esc(c.id)}">Bring back</button></div>`).join('')||'<div class="empty">No copies yet. One is kept once you have data.</div>'}</div>
+    ${hasData(state)&&list.length?'<div class="hint">Bringing one back replaces what is here now. What is here now is kept as a copy first.</div>':''}
+    <div class="acts"><button type="button" class="cancel" id="lc-cx">${first?'Not now':'Close'}</button></div></div></div>`;
+  const close=()=>{box.innerHTML='';if(first)try{sessionStorage.setItem('pt.noOffer','1')}catch(e){}};
+  document.getElementById('lc-cx').onclick=close;document.getElementById('bg').onclick=e=>{if(e.target.id==='bg')close()};
+  box.querySelectorAll('.lcgo').forEach(b=>b.onclick=()=>{const c=list.find(x=>x.id===b.dataset.c);if(c)bringBack(c)})}
+/* the app opens empty but this device has data: offer it (once per visit) */
+function offerLocal(){let off=null;try{off=sessionStorage.getItem('pt.noOffer')}catch(e){}if(off||hasData(state)||document.querySelector('.sheetbg'))return;
+  if(copies().length||otherStores().length)localSheet(true)}
 function showText(txt){const box=document.getElementById('sheet');
   box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet"><h3>Copy this</h3><div class="hint">Copying is blocked here. Select all of the text below and copy it yourself.</div><textarea id="tout" readonly rows="8">${esc(txt)}</textarea><div class="acts"><button type="button" class="save" id="tok">Done</button></div></div></div>`;
   const ta=document.getElementById('tout');ta.focus();ta.select();document.getElementById('tok').onclick=()=>box.innerHTML='';}
@@ -1877,7 +1924,7 @@ function whatsNew(){const v=window.PT_VERSION;if(!v)return;let seen=null;try{see
   const chk=()=>{if(sh.scrollTop+sh.clientHeight>=sh.scrollHeight-8){ok.disabled=false;document.getElementById('wnhint').textContent='All read.'}};
   sh.addEventListener('scroll',chk);requestAnimationFrame(chk);
   ok.onclick=()=>{if(ok.disabled)return;mark();box.innerHTML=''}}
-setTimeout(whatsNew,0);
+deviceCopies();setTimeout(()=>{whatsNew();offerLocal()},0);
 setInterval(checkReminders,60000);document.addEventListener('visibilitychange',checkReminders);
 
 /* links from notifications: #today and #plan-tomorrow */

@@ -48,6 +48,9 @@ if (mode === 'push') {
         check(changed.includes(f), `${f} updated`, `${f} was not updated in this release`);
       check(changed.some(f => f.startsWith('tests/') && f.endsWith('.spec.ts')), 'tests added or updated', 'the code changed but no tests/*.spec.ts did: add tests for every new or changed feature');
     } else ok.push('no app code changed');
+    // the server side doesn't update itself from Git: say what needs doing by hand
+    if (changed.includes('supabase/schema.sql')) console.log('  ! supabase/schema.sql changed: run it in Supabase → SQL Editor after releasing (it is safe to run again).');
+    if (changed.some(f => f.startsWith('supabase/functions/send-reminders/'))) console.log('  ! the phone-reminder job changed: paste supabase/functions/send-reminders/index.ts into the send-reminders function in Supabase and deploy it.');
   }
 }
 
