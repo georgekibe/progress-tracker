@@ -880,6 +880,9 @@ function copyLabel(c){return c.reason==='other'?c.label:c.reason==='version'?`${
 function copySummary(c){const d=normalize(c.data),tk=d.tasks.filter(t=>!t.deleted&&!t.temp).length,dn=Object.values(d.done).reduce((a,v)=>a+v.length,0),is=(d.issues||[]).filter(x=>!x.deleted).length;
   return `${tk} task${tk===1?'':'s'} · ${dn} tick${dn===1?'':'s'}${is?` · ${is} board issue${is===1?'':'s'}`:''}`}
 const whenTxt=t=>{if(!t)return 'date unknown';const d=new Date(t);return `${DN[wd(d)]} ${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+/* what was last there: the most recently changed data among the copies and data saved on this device */
+const changedAt=c=>(c.data&&c.data.updatedAt)||c.at||0;
+function latestLocal(){const now=hasData(state)?state.updatedAt:null;const l=[...copies(),...otherStores()].filter(c=>hasData(normalize(c.data))&&(c.data.updatedAt||0)!==now);  /* not the data already showing */l.sort((a,b)=>changedAt(b)-changedAt(a));return l[0]||null}
 function bringBack(c){if(hasData(state))putCopy('restore');state=normalize(JSON.parse(JSON.stringify(c.data)));state.v2=1;state.sample=false;save();cur=today();document.getElementById('sheet').innerHTML='';render();toast('Your data is back')}
 /* on open: keep a copy for this version and for today */
 function deviceCopies(){const v=window.PT_VERSION||'';let last=null;try{last=localStorage.getItem(SK+'.copyv')}catch(e){}
@@ -888,12 +891,14 @@ function deviceCopies(){const v=window.PT_VERSION||'';let last=null;try{last=loc
 function localSheet(first){const box=document.getElementById('sheet'),list=[...copies(),...otherStores()];
   box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet" role="dialog" aria-label="Copies on this device"><h3>${first?'Bring back your data?':'Copies on this device'}</h3>
     <div class="hint" style="margin-top:-8px">${first?(state.sample?'The app is showing example data, but this device has data from before. Use it instead? No sign-in needed.':'The app is empty, but this device still has your data. Bring it back? No sign-in needed.'):'Kept on this phone or computer only: before you clear all data, when a new version opens, and once a day.'}</div>
+    ${list.length?(()=>{const L=latestLocal();return L?`<button type="button" class="save wide" id="lc-latest">Bring back the latest</button><div class="hint" id="lc-lsum">${esc(copyLabel(L))} · last changed ${esc(whenTxt(changedAt(L)))} · ${esc(copySummary(L))}</div>${list.length>1?'<h2 style="margin:6px 0 0">Or pick a copy</h2>':''}`:''})():''}
     <div class="list" id="lclist">${list.map(c=>`<div class="row lcrow" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${esc(copyLabel(c))}</div><div class="sub">${esc(whenTxt(c.at))}${c.v&&c.reason!=='version'?' · v'+esc(c.v):''}</div><div class="sub">${esc(copySummary(c))}</div></div><button type="button" class="ubtn lcgo" data-c="${esc(c.id)}">Bring back</button></div>`).join('')||'<div class="empty">No copies yet. One is kept once you have data.</div>'}</div>
     ${hasData(state)&&list.length?'<div class="hint">Bringing one back replaces what is here now. What is here now is kept as a copy first.</div>':''}
     <div class="acts"><button type="button" class="cancel" id="lc-cx">${first?'Not now':'Close'}</button></div></div></div>`;
   const close=()=>{box.innerHTML='';if(first)try{sessionStorage.setItem('pt.noOffer','1')}catch(e){}};
   document.getElementById('lc-cx').onclick=close;document.getElementById('bg').onclick=e=>{if(e.target.id==='bg')close()};
-  box.querySelectorAll('.lcgo').forEach(b=>b.onclick=()=>{const c=list.find(x=>x.id===b.dataset.c);if(c)bringBack(c)})}
+  box.querySelectorAll('.lcgo').forEach(b=>b.onclick=()=>{const c=list.find(x=>x.id===b.dataset.c);if(c)bringBack(c)});
+  const lt=document.getElementById('lc-latest');if(lt)lt.onclick=()=>{const L=latestLocal();if(L)bringBack(L)}}
 /* the app would show example data, but this device already has your data: show it straight away, never the examples.
    (After "Clear all data" the app stays empty and asks instead, below.) */
 function useYourData(){if(!state.sample)return false;
@@ -925,8 +930,9 @@ function readImport(txt){txt=txt.trim().replace(/^﻿/,'');if(!txt)throw new Err
     if(col(r,'reason').trim())(out.notes[dk]||(out.notes[dk]={}))[t.id]={text:col(r,'reason').trim(),ok:col(r,'reason_accepted')==='yes'};
     if(/^\d{4}-\d\d-\d\d$/.test(col(r,'moved_to')))(out.moves[dk]||(out.moves[dk]={}))[t.id]={to:col(r,'moved_to'),done:col(r,'moved_done')==='yes'}});
   if(!out.tasks.length)throw new Error('No rows found in that CSV.');return out}
-function importSheet(){const box=document.getElementById('sheet');let parsed=null;
+function importSheet(){const box=document.getElementById('sheet');let parsed=null;setTimeout(()=>{const il=document.getElementById('ilocal');if(il)il.onclick=()=>{const L=latestLocal();if(L)bringBack(L)}},0);
   box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet" role="dialog" aria-label="Import or restore"><h3>Import / restore</h3>
+    ${latestLocal()?`<button type="button" class="ubtn" id="ilocal" style="justify-self:start">Restore the latest from this device</button><div class="hint" style="margin-top:-6px">${esc(whenTxt(changedAt(latestLocal())))} · ${esc(copySummary(latestLocal()))}. No file needed.</div>`:''}
     <div class="hint">Paste a backup (or the CSV) below, or choose the file you downloaded. This replaces what's in the app now.</div>
     <textarea id="itxt" rows="6" placeholder="Paste your backup here"></textarea>
     <label class="filel">Or choose a file<input type="file" id="ifile" accept=".json,.csv,.txt,application/json,text/csv,text/plain"></label>

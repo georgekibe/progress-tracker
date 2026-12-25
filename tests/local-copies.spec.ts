@@ -124,4 +124,44 @@ test.describe('Copies on this device', () => {
     expect((await state(p2)).tasks).toHaveLength(0);
     await expect(offer(p2)).toContainText('The app is empty, but this device still has your data.');
   });
+
+  test('"Bring back the latest" picks what was last there, whatever the order of the copies', async ({ page }) => {
+    await page.clock.setFixedTime(TODAY);
+    await page.goto('/');
+    const older = { ...mine(), tasks: [{ id: 'old', name: 'Older' }], weeks: {}, done: {}, updatedAt: 100 };
+    const newer = { ...mine(), tasks: [{ id: 'new', name: 'Newer' }], weeks: {}, done: {}, updatedAt: 900 };
+    await page.evaluate(([K, a, b]) => { localStorage.setItem(K as string, JSON.stringify({ weeks: {}, done: {}, tasks: [], rules: [], v2: 1, updatedAt: 1 }));
+      localStorage.setItem(K + '.copies', JSON.stringify([{ id: 'c1', at: 2000, reason: 'daily', data: a }, { id: 'c2', at: 1000, reason: 'cleared', data: b }])); }, [STORE, older, newer] as const);
+    await page.reload();
+    await expect(offer(page)).toBeVisible();                             // the "bring back" question on opening
+    await offer(page).locator('.back').click();
+    await page.locator('#devcp').click();
+    await expect(page.locator('#lc-lsum')).toContainText('Before you cleared all data');
+    await expect(page.locator('#lc-lsum')).toContainText('1 task');
+    await page.locator('#lc-latest').click();
+    await expect(page.locator('#toast')).toHaveText('Your data is back');
+    expect((await state(page)).tasks.map(t => t.name)).toEqual(['Newer']);
+  });
+
+  test('Import / restore has "Restore the latest from this device", no file needed', async ({ page }) => {
+    await openApp(page, { fresh: true });
+    await page.locator('#imp').click();
+    await expect(page.locator('#ilocal')).toHaveCount(0);                // nothing on the device yet
+    await page.locator('.sheet .back').click();
+    await addTask(page, 'Gym', [0]);
+    await clearAll(page);
+    await page.locator('#imp').click();
+    await expect(page.locator('#ilocal')).toHaveText('Restore the latest from this device');
+    await page.locator('#ilocal').click();
+    expect((await state(page)).tasks.map(t => t.name)).toEqual(['Gym']);
+  });
+
+  test('the data already showing is not offered as "the latest"', async ({ page }) => {
+    await openApp(page, { fresh: true });
+    await addTask(page, 'Gym', [0]);
+    await page.reload();                                                 // a daily copy of exactly this
+    await page.locator('#devcp').click();
+    await expect(page.locator('.lcrow')).toHaveCount(1);
+    await expect(page.locator('#lc-latest')).toHaveCount(0);
+  });
 });

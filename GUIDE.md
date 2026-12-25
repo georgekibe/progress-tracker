@@ -128,7 +128,7 @@ Your data is kept on the phone or computer you use, and the app also keeps a few
 
 The app never shows example data when the device already has your data: it shows your latest copy straight away. Data saved on the device under a sign-in is offered instead of shown by itself (**Use it instead?**), since a phone can be shared. After **Clear all data** the app stays empty, and next time it asks **Bring back your data?**. **Not now** asks again on your next visit.
 
-Copies belong to one web address: the review page and the live app keep separate data. You can see and bring back any copy under **Copies on this device**, next to Import / restore. Bringing one back keeps what's there now as a copy first. Copies stay on that one device; to move data to another device, sign in to sync or use a backup.
+Copies belong to one web address: the review page and the live app keep separate data. **Bring back the latest** (under **Copies on this device**, and **Restore the latest from this device** in **Import / restore**) brings back whatever was last there in one tap, no file needed. You can also pick an older copy from the list. Bringing one back keeps what's there now as a copy first. Copies stay on that one device; to move data to another device, sign in to sync or use a backup.
 
 ## Put it on your phone
 
