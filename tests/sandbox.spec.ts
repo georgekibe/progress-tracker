@@ -23,7 +23,7 @@ test('core flows work inside a sandboxed frame without allow-forms', async ({ pa
   await f.locator('#qa-name').fill('Quick one');
   await f.locator('#qa-name').press('Enter');
   await expect(f.locator('.chosen b')).toHaveText('Quick one');
-  await f.locator('#acx').click();
+  await f.locator('.sheet .back').click();
 
   // clipboard blocked → the text is shown to copy by hand
   await f.locator('#bkcp').click();

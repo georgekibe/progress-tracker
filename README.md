@@ -19,6 +19,8 @@ It's one HTML page with no build framework. Data is always saved on the device f
 | **One-off tasks** | Tick "One-off task" when adding a new task to plan it for that week without keeping it in the task list ("Keep it" saves it later). |
 | **Month plan** | Month tab: add a month's tasks with how often only (times a week, times this month, every Thu). Shows which have days set and which don't; assign weekdays or dates later. |
 | **Sprint Board** | Board tab, like Jira: epics with their own dates, issues (story/task/bug) with story points, sprints of any length, board/backlog/epics/reports (burndown, breakdown by status/type/priority/epic, velocity over a chosen number of sprints). Issues show and count in Day, Week, Month and Year on their due date (or their sprint's last day). |
+| **Board ↔ tasks** | Every board issue is also a task you can plan; ticks, Done and renames go both ways. Tap an epic to tick tasks into it, once or repeating, each time with its own tick box. |
+| **Help** | How-to guide (GUIDE.md) and release notes (CHANGELOG.md) inside the app; a What's new popup after each update. |
 | **Charts** | Done / Not done / Still to do donut on Day, Week, Month and Year. |
 | **Week plan** | Each week has its own plan. A task gets a count per week (1–7) and is assigned to specific days. You can copy last week's plan forward. |
 | **Scoring** | Done ÷ planned. Four planned days with three done gives 75% for that task. A done day that wasn't planned still counts, up to the weekly count. |
@@ -139,3 +141,9 @@ The Supabase adapter (`supabaseBackend` in `src/app.html`) is thin. The tests co
 - Sign-up is enabled and **Confirm email is off**. The built-in Supabase email only reaches team members. Set `ALLOW_CONFIRM=1` once custom SMTP is configured.
 - A full round trip with two throwaway accounts: sign up, save, read back, private to the other account, then both deleted with `delete_my_account`.
 - The hosted app is the same build as `dist/`, and the sign-in screen opens.
+
+## Releasing
+
+1. Raise the version in `package.json`, add a dated `## x.y.z — YYYY-MM-DD` entry at the top of `CHANGELOG.md`, update `GUIDE.md` for new or changed features and set its line to `_Guide for version x.y.z_`, list new tests in `TESTS.md`, and add tests for every new or changed feature.
+2. `npm run build`, then `npm run check`.
+3. Push to main. The git hook (`.githooks/pre-push`, switched on by `npm install`) runs the release check, the full test suite and the live checks (real sign-in, password reset and sync) first. Any failure stops the push. Netlify also runs the release check and refuses to deploy if it fails.

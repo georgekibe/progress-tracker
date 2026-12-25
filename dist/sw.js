@@ -1,7 +1,7 @@
 /* Progress Tracker service worker: lets the app open and work with no internet.
    The page itself: network first (so updates arrive), cached copy when offline.
    Libraries and fonts: cached after first use. Sync calls to Supabase are never cached. */
-const V = 'pt-f46ddd8bca';
+const V = 'pt-4a8ea3271f';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

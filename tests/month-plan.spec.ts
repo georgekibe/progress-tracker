@@ -141,7 +141,7 @@ test.describe('Month plan', () => {
     await page.locator('#s-q').fill('Gym'); await page.locator('#sres .ri', { hasText: 'Gym' }).click();
     await page.locator('#ssave').click();
     await expect(page.locator('#serr')).toHaveText('Gym is already in the January plan. Tap it there to change it.');
-    await page.locator('#scx').click();
+    await page.locator('.sheet .back').click();
     await prow(page, 'Gym').locator('.pedit').click();
     await expect(page.locator('.sheet h3')).toHaveText('Edit for January 2027');
     await page.locator('#sp').click();

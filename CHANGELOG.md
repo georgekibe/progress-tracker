@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.8.0 — 2026-12-25
+- **Sign-in problems explained**: if the sign-in or sync server can't be reached (for example the Supabase project is paused), the app now says so instead of "No connection". Your data stays safe on the device.
+- **Live checks** for real sign-in, wrong password, password reset and syncing between two devices on the hosted app. They fail whenever any of these stop working, and they must pass before a release.
+- **Assignee** on board issues is now a list: George by default, *Unassigned*, or *+ Add a name…* to add someone. Names are remembered and synced.
+- **Board and tasks work together**: every board issue is also one of your tasks, so you can plan it into weeks and months. Ticking the task marks the issue Done, and marking the issue Done ticks the task. Renaming one renames the other. A task's page shows its board issues and can *Send to the board backlog*. Nothing is counted twice.
+- **Epic window**: tap an epic to tick tasks in or out of it, and choose how often each happens: once, every day, 1–7 times a week, every 2 weeks, or 1–4 times a month. *Once* adds it to the board as an issue in the epic. Repeating tasks get a tick box for each time they're due (twice a week = two boxes a week, each ticked on its own), and the ticks show in the Day, Week and Month views and under *Repeating in this sprint* on the Board.
+- **Back arrow** at the top of every window replaces the Cancel and Close buttons at the bottom. Escape also goes back.
+- **Help** (top right): *How to use* guide and *What's new* for every version.
+- **What's new** opens by itself the first time you open a new version; scroll to the end to close it.
+- **Release checks**: before anything reaches main, a check makes sure the version was raised, these release notes and the guide were updated, and tests were added; then the full test suite and the live checks run. Netlify also refuses to deploy a build whose notes or guide weren't updated.
+
 ## 1.7.0 — 2026-12-18
 - **Sprint Board** (new *Board* tab), like Jira: **epics** with their own colour and a start and end date you set freely (quick lengths or any date), **issues** (story, task, bug) with Fibonacci **story points** (0–21), priority, assignee, due date and labels, and **sprints** with any length (1–4 weeks or custom dates). Issues get keys PT-1, PT-2, …
 - Four views: **Board** (To do / In progress / In review / Done; drag cards or use the arrows; filter by epic), **Backlog** (sprints and backlog, quick add, move issues between sprints, start one sprint at a time with its commitment recorded), **Epics** (roadmap bars, progress, on track / overdue) and **Reports**.

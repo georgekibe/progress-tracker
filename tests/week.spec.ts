@@ -33,7 +33,7 @@ test.describe('Week planner', () => {
     await expect(page.locator('#addnew')).toHaveCount(0);
     await page.locator('#qa-add').click();
     await expect(page.locator('#asave')).toHaveText('Update this week');
-    await page.locator('#acx').click();
+    await page.locator('.sheet .back').click();
     expect((await state(page)).tasks).toHaveLength(1);
   });
 

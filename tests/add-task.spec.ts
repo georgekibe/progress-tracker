@@ -64,9 +64,9 @@ test.describe('+ Add task sheet', () => {
     await expect(page.locator('#a-q')).toBeVisible();
   });
 
-  test('Cancel and tapping outside both close the sheet', async ({ page }) => {
+  test('the back arrow and tapping outside both close the sheet', async ({ page }) => {
     await page.locator('#fab').click();
-    await page.locator('#acx').click();
+    await page.locator('.sheet .back').click();
     await expect(page.locator('.sheetbg')).toHaveCount(0);
     await page.locator('#fab').click();
     await page.locator('#bg').click({ position: { x: 10, y: 10 } });

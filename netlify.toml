@@ -1,0 +1,4 @@
+# Netlify: refuse to deploy a build whose version, release notes or guide weren't updated.
+[build]
+  command = "node scripts/check-release.mjs --ci"
+  publish = "dist"

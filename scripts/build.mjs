@@ -18,6 +18,9 @@ if (existsSync('config.json') && !process.env.NO_CONFIG) {
 } else console.log('Accounts and sync: off (no config.json)');
 const pkgVersion = JSON.parse(readFileSync('package.json', 'utf8')).version;
 head += `<script>window.PT_VERSION=${JSON.stringify(pkgVersion)}</script>\n`;
+// in-app Help: the how-to guide and the release notes, from GUIDE.md and CHANGELOG.md
+const js = v => JSON.stringify(v).replace(/</g, '\\u003c');
+head += `<script>window.PT_GUIDE=${js(readFileSync('GUIDE.md', 'utf8'))};window.PT_NOTES=${js(readFileSync('CHANGELOG.md', 'utf8'))}</script>\n`;
 const i = app.indexOf('<div class="wrap">');
 if (i < 0) throw new Error('src/app.html is missing <div class="wrap">');
 const html = head + app.slice(0, i) + '</head><body>\n' + app.slice(i) + '\n</body></html>';

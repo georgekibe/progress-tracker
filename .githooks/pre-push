@@ -1,0 +1,12 @@
+#!/bin/sh
+# Before anything is pushed to main: release check, the full test suite, and the live checks
+# (real sign-in, password reset and sync). Any failure stops the push.
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Pushing to main: running the release checks…"
+    node scripts/check-release.mjs --push || exit 1
+    npm test || { echo "Tests failed: not pushing to main."; exit 1; }
+    if [ -f config.json ]; then npm run test:live || { echo "Live checks failed (sign-in, reset or sync on the real server): not pushing to main."; exit 1; }; fi
+  fi
+done
+exit 0

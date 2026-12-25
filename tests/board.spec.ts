@@ -38,6 +38,7 @@ async function open(page: Page, st: any, { view = 'board', bview = 'board' } = {
     localStorage.clear();
     if (s) localStorage.setItem(K, JSON.stringify(s));
     localStorage.setItem(K + '.view', v); localStorage.setItem(K + '.bview', bv);
+    localStorage.setItem('pt.seenVersion', '999.0.0');  // no what's-new popup
   }, [KEY, st, view, bview] as const);
   await page.reload();
   await page.waitForSelector('#main');
@@ -50,12 +51,12 @@ const txt = (page: Page, sel: string) => page.locator(sel).innerText();
 
 test.describe('Sprint Board', () => {
 
-test('app version is 1.7 in the footer and in Settings', async ({ page }) => {
-  assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).version, '1.7.0');
+test('app version from package.json is in the footer and in Settings', async ({ page }) => {
+  const v = JSON.parse(readFileSync('package.json', 'utf8')).version;
   const p = await open(page, blank(), { view: 'day' });
-  assert.equal(await txt(p, '#appver'), 'Progress Tracker v1.7.0');
+  assert.equal(await txt(p, '#appver'), `Progress Tracker v${v}`);
   await p.click('#gear');
-  assert.match(await txt(p, '.sheet .ver'), /v1\.7\.0$/);
+  assert.ok((await txt(p, '.sheet .ver')).endsWith('v' + v));
   
 });
 
@@ -176,7 +177,7 @@ test('create issue with type, points, epic, sprint; move across the board', asyn
   await p.selectOption('#i-epic', 'e1');
   assert.equal(await p.inputValue('#i-spr'), 's1');               // defaults to the active sprint on the Board
   await p.selectOption('#i-pri', 'highest');
-  await p.fill('#i-who', 'Me');
+  assert.equal(await p.inputValue('#i-who'), 'George');                // assignee defaults to George
   await p.click('#i-save');
   let s = await p.state();
   const x = s.issues[0];

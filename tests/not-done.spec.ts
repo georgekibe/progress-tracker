@@ -200,7 +200,7 @@ test.describe('Not done: move to another day', () => {
     await page.locator('#mv-d').fill('2026-12-02');
     await page.locator('#mv-save').click();
     await expect(page.locator('#mv-err')).toHaveText('Pick Sat 5 Dec or later.');
-    await page.locator('#mv-cx').click();
+    await page.locator('.sheet .back').click();
     expect((await state(page) as any).moves).toEqual({});
   });
 
