@@ -126,7 +126,9 @@ Your data is kept on the phone or computer you use, and the app also keeps a few
 - the first time a new version opens,
 - once a day.
 
-If the app opens empty but the device still has your data (a copy, or data saved without signing in or for another sign-in), it asks **Bring back your data?**. **Not now** asks again on your next visit. You can see and bring back any copy under **Copies on this device**, next to Import / restore. Bringing one back keeps what's there now as a copy first. Copies stay on that one device; to move data to another device, sign in to sync or use a backup.
+The app never shows example data when the device already has your data: it shows your latest copy straight away. Data saved on the device under a sign-in is offered instead of shown by itself (**Use it instead?**), since a phone can be shared. After **Clear all data** the app stays empty, and next time it asks **Bring back your data?**. **Not now** asks again on your next visit.
+
+Copies belong to one web address: the review page and the live app keep separate data. You can see and bring back any copy under **Copies on this device**, next to Import / restore. Bringing one back keeps what's there now as a copy first. Copies stay on that one device; to move data to another device, sign in to sync or use a backup.
 
 ## Put it on your phone
 

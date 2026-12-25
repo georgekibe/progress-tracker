@@ -875,7 +875,7 @@ function putCopy(reason){if(!hasData(state))return null;let a=copies();const c={
   for(let n=a.length;n>0;n--){try{localStorage.setItem(CK(),JSON.stringify(a.slice(0,n)));return c.id}catch(e){}}return null}
 /* data under other keys on this device: signed out, or another account */
 function otherStores(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^weeklywins\.v1(:[A-Za-z0-9-]+)?$/.test(k)||k===SK)continue;
-  try{const d=normalize(JSON.parse(localStorage.getItem(k))||{});if(hasData(d))out.push({id:'store:'+k,at:d.updatedAt||0,reason:'other',label:k===KEY?'Saved on this device without signing in':'Saved on this device for another sign-in',data:d})}catch(e){}}}catch(e){}return out}
+  try{const d=normalize(JSON.parse(localStorage.getItem(k))||{});if(hasData(d))out.push({id:'store:'+k,at:d.updatedAt||0,reason:'other',label:k===KEY?'Saved on this device without signing in':'Saved on this device under a sign-in',data:d})}catch(e){}}}catch(e){}return out}
 function copyLabel(c){return c.reason==='other'?c.label:c.reason==='version'?`${CREASON.version} ${c.to||c.v}`:CREASON[c.reason]||'Copy'}
 function copySummary(c){const d=normalize(c.data),tk=d.tasks.filter(t=>!t.deleted&&!t.temp).length,dn=Object.values(d.done).reduce((a,v)=>a+v.length,0),is=(d.issues||[]).filter(x=>!x.deleted).length;
   return `${tk} task${tk===1?'':'s'} · ${dn} tick${dn===1?'':'s'}${is?` · ${is} board issue${is===1?'':'s'}`:''}`}
@@ -887,13 +887,19 @@ function deviceCopies(){const v=window.PT_VERSION||'';let last=null;try{last=loc
   const today0=key(today()),d0=copies().find(x=>x.reason==='daily');if(!d0||key(new Date(d0.at))!==today0)putCopy('daily')}
 function localSheet(first){const box=document.getElementById('sheet'),list=[...copies(),...otherStores()];
   box.innerHTML=`<div class="sheetbg" id="bg"><div class="sheet" role="dialog" aria-label="Copies on this device"><h3>${first?'Bring back your data?':'Copies on this device'}</h3>
-    <div class="hint" style="margin-top:-8px">${first?'The app is empty, but this device still has your data. Bring it back? No sign-in needed.':'Kept on this phone or computer only: before you clear all data, when a new version opens, and once a day.'}</div>
+    <div class="hint" style="margin-top:-8px">${first?(state.sample?'The app is showing example data, but this device has data from before. Use it instead? No sign-in needed.':'The app is empty, but this device still has your data. Bring it back? No sign-in needed.'):'Kept on this phone or computer only: before you clear all data, when a new version opens, and once a day.'}</div>
     <div class="list" id="lclist">${list.map(c=>`<div class="row lcrow" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${esc(copyLabel(c))}</div><div class="sub">${esc(whenTxt(c.at))}${c.v&&c.reason!=='version'?' · v'+esc(c.v):''}</div><div class="sub">${esc(copySummary(c))}</div></div><button type="button" class="ubtn lcgo" data-c="${esc(c.id)}">Bring back</button></div>`).join('')||'<div class="empty">No copies yet. One is kept once you have data.</div>'}</div>
     ${hasData(state)&&list.length?'<div class="hint">Bringing one back replaces what is here now. What is here now is kept as a copy first.</div>':''}
     <div class="acts"><button type="button" class="cancel" id="lc-cx">${first?'Not now':'Close'}</button></div></div></div>`;
   const close=()=>{box.innerHTML='';if(first)try{sessionStorage.setItem('pt.noOffer','1')}catch(e){}};
   document.getElementById('lc-cx').onclick=close;document.getElementById('bg').onclick=e=>{if(e.target.id==='bg')close()};
   box.querySelectorAll('.lcgo').forEach(b=>b.onclick=()=>{const c=list.find(x=>x.id===b.dataset.c);if(c)bringBack(c)})}
+/* the app would show example data, but this device already has your data: show it straight away, never the examples.
+   (After "Clear all data" the app stays empty and asks instead, below.) */
+function useYourData(){if(!state.sample)return false;
+  /* this sign-in's own copies come back by themselves; another sign-in's data is only offered (a phone can be shared) */
+  const list=copies().filter(c=>hasData(normalize(c.data))).sort((a,b)=>(b.data.updatedAt||b.at||0)-(a.data.updatedAt||a.at||0));
+  if(!list.length)return false;state=normalize(JSON.parse(JSON.stringify(list[0].data)));state.v2=1;state.sample=false;save(false);cur=today();render();toast('Your saved data is back');return true}
 /* the app opens empty but this device has data: offer it (once per visit) */
 function offerLocal(){let off=null;try{off=sessionStorage.getItem('pt.noOffer')}catch(e){}if(off||hasData(state)||document.querySelector('.sheetbg'))return;
   if(copies().length||otherStores().length)localSheet(true)}
@@ -1924,7 +1930,7 @@ function whatsNew(){const v=window.PT_VERSION;if(!v)return;let seen=null;try{see
   const chk=()=>{if(sh.scrollTop+sh.clientHeight>=sh.scrollHeight-8){ok.disabled=false;document.getElementById('wnhint').textContent='All read.'}};
   sh.addEventListener('scroll',chk);requestAnimationFrame(chk);
   ok.onclick=()=>{if(ok.disabled)return;mark();box.innerHTML=''}}
-deviceCopies();setTimeout(()=>{whatsNew();offerLocal()},0);
+useYourData();deviceCopies();setTimeout(()=>{whatsNew();offerLocal()},0);
 setInterval(checkReminders,60000);document.addEventListener('visibilitychange',checkReminders);
 
 /* links from notifications: #today and #plan-tomorrow */

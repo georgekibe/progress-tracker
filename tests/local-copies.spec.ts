@@ -81,7 +81,7 @@ test.describe('Copies on this device', () => {
     await page.evaluate(([K, s]) => { localStorage.clear(); localStorage.setItem('pt.seenVersion', '999.0.0'); localStorage.setItem(K + ':u9', JSON.stringify(s)); }, [STORE, mine()] as const);
     const p2 = await context.newPage(); await p2.clock.setFixedTime(TODAY); await p2.goto('/');
     await expect(offer(p2)).toBeVisible();
-    await expect(offer(p2).locator('.lcrow')).toContainText('Saved on this device for another sign-in');
+    await expect(offer(p2).locator('.lcrow')).toContainText('Saved on this device under a sign-in');
     await offer(p2).locator('.lcgo').click();
     expect((await state(p2)).tasks.map(t => t.name)).toEqual(['Gym', 'Read']);
   });
@@ -90,5 +90,38 @@ test.describe('Copies on this device', () => {
     await openApp(page, { fresh: true });
     await page.locator('#devcp').click();
     await expect(offer(page)).toContainText('No copies yet.');
+  });
+
+  test('instead of example data, your copy on this device is shown straight away', async ({ page, context }) => {
+    await page.clock.setFixedTime(TODAY);
+    await page.goto('/');                                                // first visit: example data
+    await expect(page.locator('#foot')).toContainText('example data');
+    await page.evaluate(([K, d]) => localStorage.setItem(K + '.copies', JSON.stringify([{ id: 'c1', at: 5, v: '1.7.0', reason: 'daily', data: d }])), [STORE, mine()] as const);
+    const p2 = await context.newPage(); await p2.clock.setFixedTime(TODAY); await p2.goto('/');
+    await expect(p2.locator('#toast')).toHaveText('Your saved data is back');
+    await expect(p2.locator('#foot')).not.toContainText('example data');
+    const s = await state(p2);
+    expect(s.sample).toBe(false);
+    expect(s.tasks.map(t => t.name)).toEqual(['Gym', 'Read']);
+    await expect(offer(p2)).toHaveCount(0);
+  });
+
+  test('example data showing, data saved under a sign-in: it asks to use that instead', async ({ page, context }) => {
+    await page.clock.setFixedTime(TODAY);
+    await page.goto('/');
+    await page.evaluate(([K, d]) => localStorage.setItem(K + ':u9', JSON.stringify(d)), [STORE, mine()] as const);
+    const p2 = await context.newPage(); await p2.clock.setFixedTime(TODAY); await p2.goto('/');
+    await expect(offer(p2)).toContainText('The app is showing example data, but this device has data from before. Use it instead?');
+    await offer(p2).locator('.lcgo').click();
+    expect((await state(p2)).tasks.map(t => t.name)).toEqual(['Gym', 'Read']);
+  });
+
+  test('after Clear all data the app stays empty (it does not bring data back by itself)', async ({ page, context }) => {
+    await openApp(page, { fresh: true });
+    await addTask(page, 'Gym', [0]);
+    await clearAll(page);
+    const p2 = await context.newPage(); await p2.clock.setFixedTime(TODAY); await p2.goto('/');
+    expect((await state(p2)).tasks).toHaveLength(0);
+    await expect(offer(p2)).toContainText('The app is empty, but this device still has your data.');
   });
 });
