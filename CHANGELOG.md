@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 — 2026-12-25
+- **Your data stays when the server is down**: if the sign-in server can't be reached when the app opens, you stay signed in and keep seeing all your data (tasks, weeks, ticks, schedules, epics, issues, reasons, gratitude, settings). Before, the app signed you out and showed empty or example data. Changes sync once the server is back.
+- **Your data comes back by itself**: if the app opens with nothing of yours (example data, or empty) but the device has your data saved, the latest is shown straight away. That includes data saved while signed in, when you open the app signed out. Only a first visit shows example data.
+- **Fewer options**: the *Copies on this device* list, the *Bring back your data?* questions and *Restore the latest from this device* are gone. Copies are kept in the background. *Clear all data* stays cleared, with *Undo* straight after.
+
 ## 1.8.0 — 2026-12-25
 - **Sign-in problems explained**: if the sign-in or sync server can't be reached (for example the Supabase project is paused), the app now says so instead of "No connection". Your data stays safe on the device.
 - **Live checks** for real sign-in, wrong password, password reset and syncing between two devices on the hosted app. They fail whenever any of these stop working, and they must pass before a release.

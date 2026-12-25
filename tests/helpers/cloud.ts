@@ -30,6 +30,7 @@ export class FakeCloud {
         if (this.unconfirmed.has(a.email)) return { error: 'Email not confirmed' };
         return { user: { id: u.id, email: a.email } };
       }
+      if (op === 'session') return {};
       if (op === 'pull') return { row: this.rows.has(a.uid) ? { data: JSON.parse(JSON.stringify(this.rows.get(a.uid))) } : null };
       if (op === 'push') { this.rows.set(a.uid, a.data); this.pushes++; return {}; }
       if (op === 'savesub') { this.subs.set(a.sub.endpoint, { uid: a.uid, sub: a.sub }); return {}; }
@@ -44,7 +45,8 @@ export class FakeCloud {
       const call = async (op: string, a: any) => { const r = await (window as any).__cloud(op, a); if (r && r.error) throw new Error(r.error); return r; };
       const me = () => JSON.parse(localStorage.getItem('fake.session') || 'null');
       (window as any).PT_BACKEND = {
-        session: async () => me(),
+        // like the real one: asking the server who is signed in fails when it can't be reached
+        session: async () => { const r = await (window as any).__cloud('session', {}); if (r && r.error) throw new Error(r.error); return me(); },
         signUp: async (email: string, pw: string) => { const r = await call('signup', { email, pw }); localStorage.setItem('fake.session', JSON.stringify(r.user)); return { user: r.user, needsConfirm: false }; },
         signIn: async (email: string, pw: string) => { const r = await call('signin', { email, pw }); localStorage.setItem('fake.session', JSON.stringify(r.user)); return r.user; },
         signOut: async () => localStorage.removeItem('fake.session'),

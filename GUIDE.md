@@ -1,6 +1,6 @@
 # How to use Progress Tracker
 
-_Guide for version 1.8.0_
+_Guide for version 1.8.1_
 
 Progress Tracker scores how much of your plan you actually do. You plan tasks for the week (or month), tick them off on the day, and the app works out your percentage for the day, week, month and year.
 
@@ -105,7 +105,7 @@ Every planned time is one point. A done time scores 1, an accepted reason ½, an
 
 - **Sign in to sync** (top right) to use the same data on your phone and laptop. It works offline and syncs when you're back online. Changes made on two devices at once are merged.
 - **Forgot password?** on the sign-in screen sends a reset link. Opening the link lets you set a new password.
-- If the app says it **can't reach the sign-in server**, the server is down or paused. Your data is safe on the device and syncs once it's back.
+- If the app says it **can't reach the sign-in server**, the server is down or paused. You stay signed in, your data stays on the device, and it syncs once the server is back.
 
 ## Settings
 
@@ -118,17 +118,16 @@ Every planned time is one point. A done time scores 1, an accepted reason ½, an
 
 After an update, the first time you open the app it shows what changed (if you already had data in it). To open it again, add `#whats-new` to the address. Scroll to the end to close it. You can read every version's changes any time under **Help → What's new**.
 
-## Copies on this device
+## Your data on this device
 
-Your data is kept on the phone or computer you use, and the app also keeps a few copies there, with no sign-in needed:
+Your data is saved on the phone or computer you use, and comes back by itself:
 
-- right before **Clear all data** (straight after clearing, **Bring it back** undoes it),
-- the first time a new version opens,
-- once a day.
+- If the app opens with nothing of yours (example data, or empty) but the device has your data saved, the latest is shown straight away, including data saved while you were signed in.
+- If the sign-in server can't be reached, you stay signed in and keep all your data. It syncs once the server is back.
+- Only the very first visit on a device shows example data.
+- **Clear all data** (at the bottom of the Day view) stays cleared. Tap **Undo** straight after if you didn't mean it.
 
-The app never shows example data when the device already has your data: it shows your latest copy straight away. Data saved on the device under a sign-in is offered instead of shown by itself (**Use it instead?**), since a phone can be shared. After **Clear all data** the app stays empty, and next time it asks **Bring back your data?**. **Not now** asks again on your next visit.
-
-Copies belong to one web address: the review page and the live app keep separate data. **Bring back the latest** (under **Copies on this device**, and **Restore the latest from this device** in **Import / restore**) brings back whatever was last there in one tap, no file needed. You can also pick an older copy from the list. Bringing one back keeps what's there now as a copy first. Copies stay on that one device; to move data to another device, sign in to sync or use a backup.
+Data stays on that device; to have it on another device, sign in to sync, or use **Copy backup** and **Import / restore**.
 
 ## Put it on your phone
 
