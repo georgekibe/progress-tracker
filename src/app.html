@@ -135,6 +135,7 @@ h2 span{font:500 14px Inter,sans-serif;color:var(--mute)}
 .ppg button{display:grid;gap:0;padding:6px 4px;border-radius:10px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:500 12px Inter,sans-serif;cursor:pointer;line-height:1.2}
 .ppg button b{font-size:14px}.ppg button[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--on)}.ppg button.edge{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ppg button.now{box-shadow:inset 0 0 0 2px var(--hot)}
 .pp-yr{margin-bottom:6px}.pp-sum{margin-top:6px}.edates{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pltag{font-size:12px;font-weight:600;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:1px 7px}
 .undone{margin:-2px 0 8px;padding:10px 12px;border:1px dashed var(--line);border-radius:14px;display:grid;gap:8px;font-size:14px}
 .undone .note{display:grid;gap:6px;justify-items:start}.ntext{font-style:italic;color:var(--ink);overflow-wrap:anywhere}
 .uacts{display:flex;gap:8px;flex-wrap:wrap}.uacts:empty{display:none}
@@ -727,7 +728,7 @@ function render(){linkAll();
     <div class="list">${items.map(it=>{const rec=recur(it,y,mo);
       return `<button class="row trow" data-t="${it.id}" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${esc(it.name)}</div>
       <div class="sub">${rec}${it.dates.length?` · ${it.dates.length} day${it.dates.length===1?'':'s'} planned`:''}</div>
-      <div class="sub">${it.past?`${it.done} of ${it.past} done so far`:'starts later this month'}${it.extra?` · ${it.extra} extra`:''}</div>
+      <div class="sub">${it.past?`${it.done} of ${it.past} done so far`:it.dates.length?(it.dates[0]>t?`first on ${DN[wd(it.dates[0])]} ${it.dates[0].getDate()} ${MN[mo]}`:'nothing due yet'):'any day · counts when ticked'}${it.extra?` · ${it.extra} extra`:''}</div>
       <div class="mdots">${it.dates.map(d=>{const cr=credit(d,it.id);return `<i class="${cr>=1?'on':cr>0?'half':d<=t?'miss':''}" title="${d.getDate()} ${MN[mo]}">${d.getDate()}</i>`}).join('')}</div></div>
       <div class="pct">${it.past?P(it.done,it.past)+'%':'–'}</div></button>`}).join('')||'<div class="empty">Nothing planned this month yet. Use the button above, or plan weeks in the Week tab.</div>'}</div>`;
     issueBlock(main,A.issues||[],'Board issues in '+MFULL[mo],'count toward this month',false);
@@ -814,7 +815,7 @@ function render(){linkAll();
       ring(P(sd.done,sd.scope),sd.scope?`${sd.done} of ${sd.scope} pts · ${leftTxt(s)}`:`No points yet · ${leftTxt(s)}`);
       bars(pk.map(d=>({label:ds.length<=7?DN[wd(d)].slice(0,2):String(d.getDate()),p:P(doneBy(sd,d),sd.scope),fut:s.status==='planned'||(s.status==='active'&&d>t),sel:key(d)===key(t)})),pk.length)}
     else{title.textContent='Sprint board';ring(0,'No sprints yet');bars([],1)}
-    main.innerHTML=`<div class='pick bnav' role='group' aria-label='Board view'>${BV.map(([v,n])=>`<button type='button' data-b='${v}' aria-pressed='${bview===v}'>${n}</button>`).join('')}</div>`+({board:boardCols,backlog:backlogView,epics:epicsView,reports:reportsView}[bview]||boardCols)(s)+(bview==='board'||!BV.some(v=>v[0]===bview)?sprintRepeats(s):'');
+    main.innerHTML=`<div class='pick bnav' role='group' aria-label='Board view'>${BV.map(([v,n])=>`<button type='button' data-b='${v}' aria-pressed='${bview===v}'>${n}</button>`).join('')}</div>`+({board:boardCols,backlog:backlogView,epics:epicsView,reports:reportsView}[bview]||boardCols)(s)+(bview==='board'||!BV.some(v=>v[0]===bview)?sprintRepeats(s)+sprintPlan(s):'');
     bindBoard();
   }
   else{
@@ -1271,7 +1272,9 @@ function linkTask(x){if(!x||x.ex||x.deleted||!x.summary)return;const cur=x.task&
   x.task=findOrMake(x.summary).id}
 function linkAll(){let n=0;(state.issues||[]).forEach(x=>{if(!x.deleted&&!x.ex&&x.summary&&!x.task){linkTask(x);n++}});if(n)save()}
 /* an issue whose task is planned in that week shows as the task, not twice */
-const shadowed=x=>!!x.task&&!!issueDue(x)&&goalsFor(mon(parse(issueDue(x)))).some(g=>g.id===x.task);
+/* counted through its task when that task is planned during the issue's sprint (or the week it counts in), so never twice */
+function shadowed(x){if(!x.task)return false;const d=issueDay(x);if(!d)return false;const sp=sprintOf(x.sprint),b=parse(sp&&sp.end&&sp.end>d?sp.end:d),a=sp&&sp.start&&sp.start<d?parse(sp.start):parse(d);
+  for(let m=mon(a);m<=b;m=add(m,7))if(goalsFor(m).some(g=>g.id===x.task))return true;return false}
 /* people issues can be assigned to: George first, then any names added (kept in settings so they sync) */
 const DEFAULT_WHO='George';
 function people(){const set=[DEFAULT_WHO,...(((state.settings||{}).people)||[])];issues().forEach(x=>{if(x.assignee)set.push(x.assignee)});
@@ -1304,8 +1307,8 @@ const epB=id=>{const e=epicOf(id);return e?`<span class='ech' style='--ec:${e.co
 const avB=x=>x.assignee&&x.assignee.trim()?`<span class='av2' title='${esc(x.assignee)}'>${esc(x.assignee.trim()[0].toUpperCase())}</span>`:'';
 const mvOpts=x=>`<option value=''>Backlog</option>`+sprints().filter(s=>s.status!=='closed'||s.id===x.sprint).map(s=>`<option value='${s.id}'${x.sprint===s.id?' selected':''}>${esc(s.name)}</option>`).join('');
 function card(x){const i=ST.indexOf(x.status),t=key(today());
-  return `<div class='card' draggable='true' data-open='${x.id}' tabindex='0' role='button' aria-label='${esc(x.key+': '+x.summary)}'><div class='sm'>${esc(x.summary)}</div>${epB(x.epic)}<div class='meta'>${tyB(x)}<span class='ik'>${esc(x.key)}</span>${priB(x)}<span class='pts' title='Story points'>${sp(x)}</span>${x.due?`<span${x.due<t&&x.status!=='done'?` style='color:var(--hot);font-weight:600'`:''}>Due ${fmtS(x.due)}</span>`:''}${avB(x)}</div><div class='mvb'><button type='button' data-mv='${x.id}' data-d='-1'${i===0?' disabled':''}>‹ ${i>0?STN[ST[i-1]]:''}</button><button type='button' data-mv='${x.id}' data-d='1'${i===ST.length-1?' disabled':''}>${i<ST.length-1?STN[ST[i+1]]:''} ›</button></div></div>`}
-function irow(x,lite){return `<div class='irow${x.status==='done'?' dn':''}' data-open='${x.id}' tabindex='0' role='button'><div class='ico'>${tyB(x)}${priB(x)}</div><div><div class='sm'>${esc(x.summary)}</div><div class='meta'><span class='ik'>${esc(x.key)}</span>${epB(x.epic)}${x.due?`<span>Due ${fmtS(x.due)}</span>`:''}${avB(x)}</div></div><div class='irt'><span class='stp ${x.status}'>${STN[x.status]}</span><span class='pts' title='Story points'>${sp(x)}</span>${lite?'':`<select class='mv' data-id='${x.id}' aria-label='Move ${esc(x.key)} to'>${mvOpts(x)}</select>`}</div></div>`}
+  return `<div class='card' draggable='true' data-open='${x.id}' tabindex='0' role='button' aria-label='${esc(x.key+': '+x.summary)}'><div class='sm'>${esc(x.summary)}</div>${epB(x.epic)}<div class='meta'>${tyB(x)}<span class='ik'>${esc(x.key)}</span>${priB(x)}<span class='pts' title='Story points'>${sp(x)}</span>${x.due?`<span${x.due<t&&x.status!=='done'?` style='color:var(--hot);font-weight:600'`:''}>Due ${fmtS(x.due)}</span>`:''}${avB(x)}${planTag(x)}</div><div class='mvb'><button type='button' data-mv='${x.id}' data-d='-1'${i===0?' disabled':''}>‹ ${i>0?STN[ST[i-1]]:''}</button><button type='button' data-mv='${x.id}' data-d='1'${i===ST.length-1?' disabled':''}>${i<ST.length-1?STN[ST[i+1]]:''} ›</button></div></div>`}
+function irow(x,lite){return `<div class='irow${x.status==='done'?' dn':''}' data-open='${x.id}' tabindex='0' role='button'><div class='ico'>${tyB(x)}${priB(x)}</div><div><div class='sm'>${esc(x.summary)}</div><div class='meta'><span class='ik'>${esc(x.key)}</span>${epB(x.epic)}${x.due?`<span>Due ${fmtS(x.due)}</span>`:''}${avB(x)}${planTag(x)}</div></div><div class='irt'><span class='stp ${x.status}'>${STN[x.status]}</span><span class='pts' title='Story points'>${sp(x)}</span>${lite?'':`<select class='mv' data-id='${x.id}' aria-label='Move ${esc(x.key)} to'>${mvOpts(x)}</select>`}</div></div>`}
 const epicFilter=()=>epics().length?`<div class='pick' style='margin-bottom:12px' role='group' aria-label='Filter by epic'><button type='button' data-ef='' aria-pressed='${!bfilter}'>All epics</button>${epics().map(e=>`<button type='button' data-ef='${e.id}' aria-pressed='${bfilter===e.id}'><span class='ech' style='--ec:${e.color}'>${esc(e.name)}</span></button>`).join('')}</div>`:'';
 function sprintBtns(s){const act=activeSprint();
   if(s.status==='closed')return `<button type='button' data-srep='${s.id}'>View report</button>`;
@@ -1370,6 +1373,7 @@ function issuesCSV(){const Q=String.fromCharCode(34),NL=String.fromCharCode(10),
   return rows.map(r=>r.map(cell).join(',')).join(NL)}
 function bindBoard(){const main=document.getElementById('main');
   main.onclick=e=>{if(e.target.closest('select,input,textarea'))return;
+    const pt=e.target.closest('#splan [data-tk]');if(pt){view='tasks';taskId=pt.dataset.tk;try{localStorage.setItem(KEY+'.view',view)}catch(x){}render();window.scrollTo(0,0);return}
     const sl=e.target.closest('.slot[data-sr]');if(sl&&!sl.disabled){const r=rules().find(z=>z.id===sl.dataset.rule),sp0=sprintOf(sl.dataset.sr);if(r&&sp0){const per=slotsIn(r,parse(sp0.start),parse(sp0.end)).periods[+sl.dataset.per];if(per)tickSlot(r,per,sl.dataset.on!=='1')}return}
     const b=e.target.closest('[data-b],[data-mv],[data-ef],[data-newissue],[data-newepic],[data-eedit],[data-newsprint],[data-sedit],[data-sstart],[data-sdone],[data-srep],[data-sample],[data-unsample],[data-csv],[data-csvdl],[data-vn],[data-bsc],[data-open]');if(!b||b.disabled)return;const d=b.dataset;
     if(d.b){bview=d.b;try{localStorage.setItem(KEY+'.bview',bview)}catch(x){}render()}
@@ -1400,8 +1404,15 @@ function bindBoard(){const main=document.getElementById('main');
   if(burnRO)burnRO.disconnect();const bn=document.getElementById('burn');if(bn){if(burnRO)burnRO.observe(bn);drawBurn()}}
 /* board issues inside the Day, Week, Month and Year views: an issue counts on its due date, or on its sprint's last day */
 function issueDue(x){if(x.due)return x.due;const s=sprintOf(x.sprint);return s?s.end:''}
-const dueOn=k=>issues().filter(x=>issueDue(x)===k&&!shadowed(x));
-function issueRange(a,b){const A=key(a),B=key(b);return issues().filter(x=>{const d=issueDue(x);return d&&d>=A&&d<=B&&!shadowed(x)}).sort((p,q)=>issueDue(p)<issueDue(q)?-1:issueDue(p)>issueDue(q)?1:byRank(p,q))}
+/* the day an issue counts on: the day it was done, or while open its due date (or its sprint's last day) */
+const issueDay=x=>x.status==='done'&&x.doneOn?x.doneOn:issueDue(x);
+/* the sprint whose dates cover a day */
+const sprintOn=k=>sprints().find(s=>s.start&&s.end&&s.start<=k&&k<=s.end&&s.status!=='closed')||null;
+/* when a board issue's task is planned: "Mon 4, Thu 7" this week, or "2× this week" */
+function planTag(x){if(!x.task)return '';const m=mon(today()),g=goalsFor(m).find(z=>z.id===x.task);if(!g)return '';
+  return `<span class='pltag' title='Planned in your week'>Planned ${g.days.length?g.days.map(i=>DN[i].slice(0,3)+' '+add(m,i).getDate()).join(', '):g.target+'× this week'}</span>`}
+const dueOn=k=>issues().filter(x=>issueDay(x)===k&&!shadowed(x));
+function issueRange(a,b){const A=key(a),B=key(b);return issues().filter(x=>{const d=issueDay(x);return d&&d>=A&&d<=B&&!shadowed(x)}).sort((p,q)=>issueDay(p)<issueDay(q)?-1:issueDay(p)>issueDay(q)?1:byRank(p,q))}
 function issueAgg(a,b){const t=key(today()),l=issueRange(a,b);let got=0,total=0;l.forEach(x=>{if(x.status==='done'){got++;total++}else if(issueDue(x)<=t)total++});return {list:l,got,total,planned:l.length}}
 function ichk(x){const dn=x.status==='done',d=issueDue(x);return `<div class='row${dn?' ok':''}'><button class='chk' data-iss='${x.id}' aria-pressed='${dn}' aria-label='Done: ${esc(x.summary)}'>${check}</button><div data-open='${x.id}' role='button' tabindex='0' style='cursor:pointer'><div class='nm'>${esc(x.summary)}</div><div class='sub'>${esc(x.key)} · ${STN[x.status]} · ${sp(x)} pts${d?' · due '+fmtS(d)+(x.due?'':' (sprint end)'):''}</div>${epB(x.epic)}</div><div class='rt'><span class='ico'>${tyB(x)}${priB(x)}</span></div></div>`}
 let ibN=0;
@@ -1413,8 +1424,10 @@ function issueBlock(main,list,title,hint,board){if(!list.length&&!board)return;c
   const bb=box.querySelector('[data-board]');if(bb)bb.onclick=()=>{view='board';bview='board';bsel=null;taskId=null;try{localStorage.setItem(KEY+'.view',view);localStorage.setItem(KEY+'.bview',bview)}catch(e){}render();window.scrollTo(0,0)}}
 function daySprint(main,d){const dk=key(d),s=activeSprint(),isT=dk===key(today()),due=dueOn(dk).sort(byRank);
   const more=isT?issues().filter(x=>!due.includes(x)&&x.status!=='done'&&!shadowed(x)&&((s&&x.sprint===s.id&&x.status!=='todo')||(issueDue(x)&&issueDue(x)<dk))).sort(byRank):[];
-  if(!due.length&&!more.length&&!(isT&&s))return;
-  issueBlock(main,[...due,...more],isT?'Board issues today':'Board issues on '+DN[wd(d)],s?`${esc(s.name)} · ${leftTxt(s)}`:'due this day',true)}
+  const sp0=sprintOn(dk),wk=goalsFor(mon(d)),also=sp0?issues().filter(x=>x.sprint===sp0.id&&x.status!=='done'&&!due.includes(x)&&!more.includes(x)&&!shadowed(x)&&!(x.task&&wk.some(g=>g.id===x.task))).sort(byRank):[];
+  if(!due.length&&!more.length&&!also.length&&!(isT&&s))return;
+  if(due.length||more.length||(isT&&s))issueBlock(main,[...due,...more],isT?'Board issues today':'Board issues on '+DN[wd(d)],s?`${esc(s.name)} · ${leftTxt(s)}`:'due or done this day',!also.length);
+  if(also.length)issueBlock(main,also,`Also in ${esc(sp0.name)}`,'open in this sprint · counts on the day it is done',true)}
 /* create or edit an issue */
 function issueSheet(id,pre){pre=pre||{};const box=document.getElementById('sheet'),close=()=>box.innerHTML='',ex=id?issues().find(x=>x.id===id):null;if(id&&!ex)return;
   const act=activeSprint(),f=ex?{...ex}:{type:'task',summary:'',desc:'',epic:bfilter||null,sprint:pre.sprint!==undefined?pre.sprint:(view==='board'&&bview==='board'&&act?act.id:null),status:'todo',priority:'medium',points:0,assignee:DEFAULT_WHO,due:'',labels:''};
@@ -1519,6 +1532,16 @@ function periodSheet(r,back){const box=document.getElementById('sheet'),close=()
   const $=i=>document.getElementById(i),pp=periodPicker($('pd-pp'),{freq:r.freq,start:r.start,end:r.end,months:r.months||[]});
   $('pd-cx').onclick=close;$('bg').onclick=ev=>{if(ev.target.id==='bg')close()};
   $('pd-save').onclick=()=>{const er=pp.error();if(er){$('pd-err').textContent=er;return}const v=pp.get();Object.assign(r,{start:v.start,end:v.end,months:v.months});save();render();toast(`${taskName(r.taskId)}: ${fmtD(v.start)} – ${fmtD(v.end)}`);close()}}
+/* your planned tasks (Week, Month plan, schedules) during a sprint: seen on the Board too */
+function sprintPlan(s){if(!s||!s.start||!s.end)return '';const a=parse(s.start),b=parse(s.end),t=today(),inSp=new Set(issues().filter(x=>x.sprint===s.id&&x.task).map(x=>x.task)),by={};
+  for(let m=mon(a);m<=b;m=add(m,7))goalsFor(m).forEach(g=>{if(!g.target||inSp.has(g.id))return;const r=g.rule&&rules().find(z=>z.id===g.rule);if(r&&r.epic)return;
+    const days=[0,1,2,3,4,5,6].map(i=>add(m,i)).filter(d=>d>=a&&d<=b);if(!days.length)return;
+    const it=by[g.id]||(by[g.id]={id:g.id,name:g.name,planned:0,done:0,next:null});
+    const slots=g.days.length?g.days.filter(i=>{const d=add(m,i);return d>=a&&d<=b}).length:Math.min(g.target,days.length);
+    const c=days.reduce((z,d)=>z+(d<=t?credit(d,g.id):0),0);it.planned+=slots;it.done+=Math.min(c,slots);
+    if(g.days.length){const nx=g.days.map(i=>add(m,i)).filter(d=>d>=t&&d>=a&&d<=b&&!isDone(d,g.id)).sort((p,q)=>p-q)[0];if(nx&&(!it.next||nx<it.next))it.next=nx}});
+  const list=Object.values(by);if(!list.length)return '';
+  return `<h2>Your plan in this sprint <span>from Week and Month · ticked on the Day view</span></h2><div class='list' id='splan'>${list.map(it=>`<button type='button' class='row' data-tk='${it.id}' style='grid-template-columns:minmax(0,1fr) auto'><div><div class='nm'>${esc(it.name)}</div><div class='sub'>${r2(it.done)} of ${it.planned} done this sprint${it.next?` · next ${DN[wd(it.next)]} ${it.next.getDate()} ${MN[it.next.getMonth()]}`:''}</div></div><span class='pct'>${P(it.done,it.planned)}%</span></button>`).join('')}</div>`}
 /* repeating epic tasks that fall inside a sprint */
 function sprintRepeats(s){if(!s)return '';const a=parse(s.start),b=parse(s.end),list=rules().filter(r=>r.epic&&epicOf(r.epic)).map(r=>({r,sl:slotsIn(r,a,b)})).filter(z=>z.sl.target);
   if(!list.length)return '';

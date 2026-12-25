@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0 — 2026-12-25
+- **Everything connected**: what you plan or track in one place now shows in every other place it belongs.
+- **Day view**: open sprint issues show on every day of their sprint under *Also in <sprint>*, not only on the sprint's last day. They count once: on the day you mark them done, or on their due date (or the sprint's last day) while still open.
+- **Board**: *Your plan in this sprint* lists the tasks planned in the Week tab, the Month plan and schedules during the sprint, with how many are done and the next planned day. Tap one to open the task.
+- **Board and Backlog cards** show when their task is planned this week (for example *Planned Fri 8*).
+- **Never counted twice**: a board issue whose task is planned during its sprint counts through the task.
+- A finished board issue now counts on the day it was done, in the Day, Week, Month and Year views.
+- **Month view** no longer says *starts later this month* for things already on: it says *any day · counts when ticked*, *nothing due yet*, or the first planned day.
+- New test: `connected.spec.ts` builds one month of data from every source (Week tab, Month plan, epic, sprint, backlog) and checks it in every view.
+
 ## 1.8.1 — 2026-12-25
 - **Your data stays when the server is down**: if the sign-in server can't be reached when the app opens, you stay signed in and keep seeing all your data (tasks, weeks, ticks, schedules, epics, issues, reasons, gratitude, settings). Before, the app signed you out and showed empty or example data. Changes sync once the server is back.
 - **Your data comes back by itself**: if the app opens with nothing of yours (example data, or empty) but the device has your data saved, the latest is shown straight away. That includes data saved while signed in, when you open the app signed out. Only a first visit shows example data.

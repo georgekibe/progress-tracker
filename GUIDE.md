@@ -1,6 +1,6 @@
 # How to use Progress Tracker
 
-_Guide for version 1.8.1_
+_Guide for version 1.9.0_
 
 Progress Tracker scores how much of your plan you actually do. You plan tasks for the week (or month), tick them off on the day, and the app works out your percentage for the day, week, month and year.
 
@@ -81,6 +81,13 @@ The board works like Jira, for bigger pieces of work.
   - Repeating tasks also show under **Repeating in this sprint** on the Board.
 - **Reports**: sprint report, burndown, breakdowns, velocity and flow, and an issues CSV.
 
+### Everything is connected
+
+- What you plan in the **Week tab**, the **Month plan**, **schedules** and **epics** shows on the **Day**, **Week**, **Month** and **Year** views, and on the **Board** under **Your plan in this sprint** (done so far, next planned day; tap to open the task).
+- Open **sprint issues** show on every day of their sprint under **Also in <sprint>**, and count once: on the day you mark them done, or on their due date (or the sprint's last day) while open.
+- **Board and Backlog cards** show when their task is planned this week, for example **Planned Fri 8**.
+- An issue whose task is planned during its sprint counts through the task, so nothing is counted twice.
+
 ### Board and tasks work together
 
 - Every board issue is also one of your tasks (same name), so you can plan it into weeks and months like any task.
@@ -91,7 +98,7 @@ The board works like Jira, for bigger pieces of work.
 
 ## How your percentages are worked out
 
-Every planned time is one point. A done time scores 1, an accepted reason ½, and a moved task done on its new day the Settings % (50% unless changed). A board issue counts as one point on its due date (or its sprint's last day).
+Every planned time is one point. A done time scores 1, an accepted reason ½, and a moved task done on its new day the Settings % (50% unless changed). A board issue counts as one point on the day it was done, or while open on its due date (or its sprint's last day).
 
 - **Day**: what was planned that day, plus anything ticked that day. Example: Gym planned Wednesday but done Tuesday shows on Tuesday as 1 of 1.
 - **Week**: everything planned for the whole week, including days still to come, so it fills up as the week goes on. A done day that wasn't planned still counts toward that task's weekly number (up to it).

@@ -374,11 +374,15 @@ test('Day view: issues without a due date count on their sprint\'s last day', as
   st.sprints = [{ id: 's1', name: 'S1', start: T, end, status: 'active', committed: 1 }];
   st.issues = [issue({ id: 'a', key: 'PT-1', sprint: 's1' })];
   const p = await open(page, st, { view: 'day' });
-  // not on today, but on the sprint end
-  assert.equal(await p.locator('.chk[data-iss=a]').count(), 0);
+  // seen every day of the sprint under "Also in S1" (not counted), and counted on the sprint end
+  assert.match(await txt(p, '#main'), /Also in S1/);
+  assert.equal(await p.locator('.chk[data-iss=a]').count(), 1);
+  assert.equal(await txt(p, '#rsub'), 'Rest day');                       // not counted today
   for (let i = 0; i < 3; i++) await p.click('#next');
   assert.equal(await p.locator('.chk[data-iss=a]').count(), 1);
+  assert.doesNotMatch(await txt(p, '#main'), /Also in S1/);
   assert.match(await txt(p, '#main'), /sprint end/);
+  assert.equal(await txt(p, '#rsub'), '0 of 1 done');
   
 });
 
@@ -391,7 +395,9 @@ test('Day view today also shows overdue and in-progress sprint issues, and links
   const p = await open(page, st, { view: 'day' });
   assert.equal(await p.locator('.chk[data-iss=late]').count(), 1);
   assert.equal(await p.locator('.chk[data-iss=wip]').count(), 1);
-  assert.equal(await p.locator('.chk[data-iss=idle]').count(), 0);
+  // not started yet: still seen, under "Also in S1"
+  assert.equal(await p.locator('.chk[data-iss=idle]').count(), 1);
+  assert.match(await txt(p, '#main'), /Also in S1/);
   await p.click('[data-board]');
   assert.equal(await txt(p, '#subt'), 'Sprint Board');
   
